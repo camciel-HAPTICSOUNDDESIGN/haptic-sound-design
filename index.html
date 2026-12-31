@@ -6,7 +6,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="claude:search" content="冬至点を基準に、奇門遁甲・六壬・九星・玄空飛星・八宅・歳徳神の吉方位を2時間ごとに計算し、1枚の円盤に重ねて見る道具。盤に触れて方角を選ぶと、どの占術が吉とするかが分かる。地図で出発地と目的地を選ぶと、先の日時の吉方位を予測し、直行や経由の移動案を出す。深い青緑の地に同心円の盤で、凶の方角は暗い扇形と吹き出しで示す。吉方位盤、方位アプリ、コンパス盤とも呼べる。">
+<meta name="claude:search" content="冬至点を基準に、奇門遁甲・六壬・九星・玄空飛星・八宅・歳徳神の吉方位を2時間ごとに計算し、1枚の円盤に重ねて見る道具。盤に触れて方角を選ぶと、どの占術が吉とするかが分かる。地図で出発地と目的地を選ぶと、先の日時の吉方位を予測し、直行や経由の移動案を出す。深い青緑の地に同心円の盤で、凶の方角は6段階の順位で仕分け、避ける方角を暗い扇形で示す。吉方位盤、方位アプリ、コンパス盤とも呼べる。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&family=Zen+Old+Mincho:wght@700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
@@ -28,6 +28,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--hot);outline-offset
 .top button,.top input{border-color:#4f7d83;background:#164a53;color:#fff}
 .nav{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;align-items:center;text-align:center}
 .nav b{display:block;font-size:clamp(17px,4.6vw,21px);line-height:1.3;white-space:nowrap}.nav span i{font-style:normal;display:inline-block}.nav span{font-size:14px;color:var(--pale)}
+.use{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;font-size:14px;color:var(--pale)}.use select{background:#164a53;border-color:#4f7d83;color:#fff;font-size:16px}
 .pick{display:flex;gap:8px}.pick input{flex:1}
 #dial{display:block;width:100%;max-width:520px;margin:auto;touch-action:pan-y;cursor:crosshair}
 #dial text{font-family:"Zen Kaku Gothic New",sans-serif}
@@ -43,6 +44,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--hot);outline-offset
 <div class="d"><svg id="dial" viewBox="-200 -200 400 400" role="img" aria-label="吉方位を重ねた方位盤"></svg></div>
 <div><div class="read"><strong id="rd"></strong><em id="rc"></em><span class="bad" id="rb"></span></div>
 <input id="bear" type="range" min="0" max="359" value="0" aria-label="見たい方角（度）"></div>
+<label class="use">用途<select id="use"><option value="day">日帰り・外出（日盤・時盤）</option><option value="trip">泊まりの旅行（月盤・日盤）</option><option value="move">引っ越し（年盤・月盤）</option></select></label>
 <div class="pick"><input id="when" type="datetime-local" aria-label="日時（日本時間）"><button id="now">今</button></div>
 </div></header>
 <style>
@@ -80,7 +82,7 @@ section,.mapw,.top{scroll-margin-top:52px}
 .plans a,.plans .go button{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none}.plans .go button{background:var(--deep);color:#fff;border-color:var(--deep)}
 .wide{grid-column:1/-1}
 #fc{width:100%;border-collapse:separate;border-spacing:2px;table-layout:fixed}#fc th{font-size:13px;font-weight:400;color:var(--sub);padding:0}#fc th:first-child{width:46px;text-align:left;white-space:nowrap}
-#fc td{padding:0}#fc button{width:100%;min-height:38px;padding:0;border:0;border-radius:4px;font-size:14px;font-weight:700;background:light-dark(#e6eeed,#17343a);color:var(--sub)}
+#fc td{padding:0}#fc button{width:100%;min-height:38px;padding:0;border:0;border-radius:4px;font-size:13px;white-space:nowrap;font-weight:700;background:light-dark(#e6eeed,#17343a);color:var(--sub)}
 #fc .h3{background:#7c5a4f;color:#fff}#fc .h4{background:#c2472a;color:#fff}#fc .h5{background:#ff5a36;color:#10282c}#fc .n{background:#030c0f;color:#b7c6cb}#fc .cur{outline:3px solid var(--ink);outline-offset:-1px}
 .fch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.fch h2{flex:1 1 200px;margin:0}
 </style>
@@ -100,10 +102,12 @@ section,.mapw,.top{scroll-margin-top:52px}
 <label>経由地での滞在<select id="stay"><option value="60">1時間以上</option><option value="120">2時間以上</option><option value="600">1泊（10時間以上）</option></select></label></div>
 <div class="plans" id="plans"></div>
 <p class="note">方角は出発地と行き先を結ぶ直線で見ます。道路の曲がりは判定に入りません。経由案は、経由地に滞在した後、そこを新しい出発点として方角を取り直す「方違え」の考え方です。何時間の滞在で起点が替わるかは流派で違います。距離と所要は直線からの目安なので、出発前に経路を確認してください。</p></section>
-<section id="fcs" class="wide"><div class="fch"><h2 id="fct"></h2><button id="fcp">← 前の週</button><button id="fcn">次の週 →</button></div><table id="fc"></table><p class="note">数字は吉とする盤の数、「凶」は天一神の方角です。上の列は、その時間帯が始まる時刻（約）。押すと盤と地図がその時間に変わります。</p></section>
+<section id="fcs" class="wide"><div class="fch"><h2 id="fct"></h2><button id="fcp">← 前の週</button><button id="fcn">次の週 →</button></div><table id="fc"></table><p class="note">数字は吉とする盤の数、「凶1」〜「凶3」は避ける方角とその順位です。上の列は、その時間帯が始まる時刻（約）。押すと盤と地図がその時間に変わります。</p></section>
+<style>#tiers{list-style:none;margin:0;padding:0}#tiers li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px 4px;border-top:1px solid var(--line)}#tiers li:last-child{border-bottom:1px solid var(--line)}#tiers li>b{font-size:18px}#tiers .x>b{color:#fff;background:#2b3b3f;border-radius:6px;text-align:center;align-self:start}#tiers li>span{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}#tiers small{flex-basis:100%;font-size:13px;color:var(--sub)}#tiers em{font-style:normal;color:var(--sub)}#tiers .hit{outline:2px solid var(--hot);border-radius:4px;padding:0 4px}</style>
+<section id="bad"><h2>凶の順位（この時間帯）</h2><ol id="tiers"></ol><p class="note">1〜3位の方角は暗く塗り、「最多」と移動案の候補から外します。4〜6位は外周の細い灰色の線だけで示します。枠で囲んだものが、いま針の指す方角の凶です。順位は異なる占術を1本に並べた目安で、効き目の強さを測ったものではありません。</p></section>
 <section><h2>この方角を吉とする占術</h2><div class="rows" id="list"></div><p class="note">並びは冬至点からの近さ順で、円盤の外側の輪から同じ順。行を押すと、その輪だけを強調します。</p></section>
-<section><h2>重なりの多い時間帯（7日以内）</h2><div class="rows" id="soon"></div><p class="note">天一神のいる方角は除いています。時刻は選んだ経度の目安です。</p></section>
-<section><h2>この重なりは珍しいか</h2><div class="freq" id="freq"></div><p class="note">60年分から抜き出した時間帯のうち、どこかの方角でその数以上そろう割合です。占術どうしの重なり方は、偶然の予想と同じでした。数の多さは「当たりやすさ」を表しません。</p></section>
+<section><h2>重なりの多い時間帯（7日以内）</h2><div class="rows" id="soon"></div><p class="note">凶1〜3位の方角は除いています。時刻は選んだ経度の目安です。</p></section>
+<section><h2>この重なりは珍しいか</h2><div class="freq" id="freq"></div><p class="note">60年分から抜き出した時間帯のうち、凶1〜3位を除いたどこかの方角で、その数以上そろう割合です。占術どうしの重なり方は、偶然の予想と同じでした。数の多さは「当たりやすさ」を表しません。</p></section>
 <section id="sets"><h2>設定</h2><div class="set">
 <label>北の基準<select id="north"><option value="both">真北と磁北の両方で吉</option><option value="true">真北</option><option value="mag">磁北</option></select></label>
 <label>年の切り替え<select id="year"><option value="toji">冬至点</option><option value="risshun">立春</option></select></label>
@@ -113,7 +117,7 @@ section,.mapw,.top{scroll-margin-top:52px}
 <label>性別（八宅で使用）<select id="sex"><option value="m">男性</option><option value="f">女性</option></select></label>
 <label>経度（東経・度）<input id="lng" type="number" step="0.01" min="122" max="154" value="139.75"></label>
 <label>偏角（西へ・度）<input id="dec" type="number" step="0.1" min="0" max="15" value="8"></label>
-</div><p class="note">割り方は占術ごとに固定です。九星は30・60度、奇門・玄空・八宅は45度、六壬は十二支の30度、歳徳神は15度。日付は真太陽時の0時で替わります。</p></section>
+</div><p class="note">割り方は占術ごとに固定です。九星は30・60度、奇門・玄空・八宅は45度、六壬は十二支の30度、歳徳神は15度。日付は真太陽時の0時で替わります。用途で変わるのは凶の盤だけで、吉の8盤は共通です。</p></section>
 </div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="geo.js"></script>
@@ -177,6 +181,25 @@ const cache={};
 const maskOf=(m,g,off)=>cache[m+'|'+g+'|'+off]??=Uint8Array.from({length:NB},(_,i)=>{const a=i/2+.25+off;return m===1?Math.abs(mod(a-g[0]+180,360)-180)<7.5:g.includes(sector(a,m))});
 const lucky=(B,S)=>B.map(r=>{if(S.north==='true')return maskOf(r.m,r.g,0);const q=maskOf(r.m,r.g,+S.dec);if(S.north==='mag')return q;const p=maskOf(r.m,r.g,0);return p.map((v,i)=>v&q[i])});
 const tally=M=>{const t=new Uint8Array(NB);for(const m of M)for(let i=0;i<NB;i++)t[i]+=m[i];return t};
+// 凶方位の仕分け。r=順位 1〜6 / m=割り方 / g=方位
+const USE={day:{n:'日帰り・外出',k:['日','時'],q:1,t:1},trip:{n:'泊まりの旅行',k:['月','日'],q:1,t:0},move:{n:'引っ越し',k:['年','月'],q:0,t:0}};
+function bads(o,s,x,S){
+ const b=s%12,oh=s===12?o+1:o,t=lastLE(terms,x,e=>e[0]),k=terms[t][1],lx=lonAt(x),[Y,M]=ymd(Math.floor(x)),yr=M===12||lx>=315||lx<270?Y:Y-1,
+ ys=S.year==='toji'?(M===12&&lx>=270&&lx<300?Y+1:Y):yr,m=Math.floor(mod(lx-315,360)/30),me=+S.star,U=USE[S.use],R=[];
+ const y9=S.flip==='toji'?k<12:SW[lastLE(SW,oh,e=>e[0])][1],g=ix(oh)%3,a=y9?[1,4,7][g]:[9,6,3][g];
+ const C={年:[wrap(1-(ys-2026)),mod(ys-4,12),'歳破'],月:[wrap([8,5,2][mod(yr-4,3)]-m),mod(m+2,12),'月破'],日:[S.flip==='toji'?dayToji(o,x):dayKosi(o),ix(o)%12,'日破'],時:[wrap(y9?a+b:a-b),b,'時破']};
+ for(const c of U.k){const[z,br,h]=C[c];board(z).forEach((q,d)=>{const e=(d+4)%8;
+   if(q===5)R.push({r:1,n:'五黄殺',c,m:36,g:[d]},{r:1,n:'暗剣殺',c,m:36,g:[e]});
+   if(q===me)R.push({r:3,n:'本命殺',c,m:36,g:[d]},{r:3,n:'本命的殺',c,m:36,g:[e]})});
+  R.push({r:3,n:h,c,m:36,g:[BR[(br+6)%12]]})}
+ if(U.q){const q=S.school==='saiho'?[k,Math.floor(ix(oh)/5)%3]:S.school==='bozan'?[k,Math.min(Math.floor((x-terms[t][0])/5),2)]:Z.get(oh);
+  doorsAt(q,(ix(oh)*12+b)%60).forEach((n,d)=>{const r={死:2,驚:4,傷:4,杜:5}[n];if(r)R.push({r,n:n+'門',c:'奇門',m:45,g:[d]})})}
+ if(U.t){const d=tenichi(o);if(d!==null)R.push({r:6,n:'天一神',c:'',m:45,g:[d]})}
+ return R.sort((p,q)=>p.r-q.r)}
+const doorsAt=([k,y],h)=>{const s=k<12?1:-1,j=+String(JU[k])[y],p0=wrap(j+s*Math.floor(h/10)),i0=PAL2[p0===5?2:p0];let p=wrap(p0+s*(h%10));if(p===5)p=2;const i=PAL2[p],o=[];for(let q=0;q<8;q++)o[(i+q)%8]=DOOR[(i0+q)%8];return o};
+// 凶は、北の基準が「両方」の時はどちらかで当たれば凶とする（安全側）
+const badMask=(r,S)=>{const p=maskOf(r.m,r.g,0),q=maskOf(r.m,r.g,+S.dec);return S.north==='true'?p:S.north==='mag'?q:p.map((v,i)=>v|q[i])};
+const worst=(R,S)=>{const w=new Uint8Array(NB);for(const r of R){const m=badMask(r,S);for(let i=0;i<NB;i++)if(m[i]&&(!w[i]||r.r<w[i]))w[i]=r.r}return w};
 // 真太陽時 − 日本時間（日）
 const solarOff=(x,lng)=>{const T=(x+1721424.5-9/24-2451545)/36525,Lm=280.46646+36000.76983*T-.00569,l=lonAt(x)*RAD,e=23.4365*RAD,ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l))/RAD;
  return((mod(Lm-ra+180,360)-180)*4+(lng-135)*4)/1440};
@@ -185,7 +208,7 @@ const solarOff=(x,lng)=>{const T=(x+1721424.5-9/24-2451545)/36525,Lm=280.46646+3
 {
 const $=i=>document.getElementById(i),DN=['北','北東','東','南東','南','南西','西','北西'],ZH='子丑寅卯辰巳午未申酉戌亥',WD='日月火水木金土',SN='一白水星 二黒土星 三碧木星 四緑木星 五黄土星 六白金星 七赤金星 八白土星 九紫火星'.split(' ');
 $('star').innerHTML=SN.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('');
-const KEYS=['north','year','flip','school','star','sex','lng','dec'],S={north:'both',year:'toji',flip:'toji',school:'saiho',star:'1',sex:'m',lng:'139.75',dec:'8'};
+const KEYS=['use','north','year','flip','school','star','sex','lng','dec'],S={use:'day',north:'both',year:'toji',flip:'toji',school:'saiho',star:'1',sex:'m',lng:'139.75',dec:'8'};
 let cur,bear=0,hi=null,busy=0;
 // 地図と移動案の状態
 const START=GEO.places.find(p=>p[1]==='千代田区'),GOAL=GEO.places.find(p=>p[1]==='鎌倉市');
@@ -201,7 +224,7 @@ const inRange=o=>o>ord(1997,1,1)&&o<ord(2060,12,1);
 const day=x=>{const[,m,d,w]=ymd(Math.floor(x+1/2880));return`${m}/${d}（${WD[w]}）`};
 const memo=new Map();
 const at=c=>{const k=c[0]*13+c[1];if(!memo.has(k)){if(memo.size>900)memo.clear();memo.set(k,at0(c))}return memo.get(k)};
-const at0=c=>{const[a,b]=span(c),x=(a+b)/2,B=boards(c[0],c[1],x,S),M=lucky(B,S);return{a,b,x,B,M,T:tally(M),ten:tenichi(c[0])}};
+const at0=c=>{const[a,b]=span(c),x=(a+b)/2,B=boards(c[0],c[1],x,S),M=lucky(B,S);const R=bads(c[0],c[1],x,S);return{a,b,x,B,M,T:tally(M),R,W:worst(R,S)}};
 const runs=f=>{const R=[];let s=0;for(let i=1;i<=NB;i++)if(i===NB||f(i)!==f(s)){R.push([s/2,i/2,f(s)]);s=i}
  if(R.length>1&&R[0][2]===R.at(-1)[2]){R[0][0]=R.pop()[0]-360}return R};
 const P=(r,a)=>[(r*Math.sin(a*RAD)).toFixed(2),(-r*Math.cos(a*RAD)).toFixed(2)];
@@ -209,36 +232,45 @@ const arc=(r0,r1,a,b)=>{if(b-a>=359.9)return arc(r0,r1,0,180)+arc(r0,r1,180,359.
 const HEAT=['#13474f','#13474f','#2b5a5c','#7c5a4f','#c95b3e','#ff5a36','#ff8f6e','#ffc9b5','#fff'];
 const sunAz=x=>{const l=lonAt(x)*RAD,d=Math.asin(Math.sin(23.4365*RAD)*Math.sin(l)),T=x+solarOff(x,+S.lng),H=((T-Math.floor(T))*24-12)*15*RAD,f=G.from.lat*RAD;
  const alt=Math.asin(Math.sin(f)*Math.sin(d)+Math.cos(f)*Math.cos(d)*Math.cos(H));return[mod(Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(f)-Math.tan(d)*Math.cos(f))/RAD+180,360),alt/RAD]};
-// 天一神の方角を除いて、いちばん多く重なる弧（同数なら広い方）
-const topArc=u=>{let k=null;for(const[a,b,t]of runs(j=>u.ten===Math.floor(mod(j/2+22.5,360)/45)?0:u.T[j]))if(t&&(!k||t>k.t||t===k.t&&b-a>k.b-k.a))k={a,b,t};return k};
+// 凶1〜3位の方角を除いて、いちばん多く重なる弧（同数なら広い方）
+const ng=(u,j)=>u.W[j]>0&&u.W[j]<4,okT=(u,j)=>ng(u,j)?0:u.T[j];
+const topArc=u=>{let k=null;for(const[a,b,t]of runs(j=>okT(u,j)))if(t&&(!k||t>k.t||t===k.t&&b-a>k.b-k.a))k={a,b,t};return k};
 // 四隅の吹き出し。引き出し線は斜めの方位名をよけて弧へつなぐ
+const badArc=u=>{let k=null;for(const[a,b,w]of runs(j=>ng(u,j)?u.W[j]:0))if(w&&(!k||w<k.w||w===k.w&&b-a>k.b-k.a))k={a,b,w};if(k){const i=Math.floor(mod((k.a+k.b)/2,360)*2)%NB;k.n=u.R.find(q=>q.r===k.w&&badMask(q,S)[i])?.n||''}return k};
+const badsAt=(u,b)=>u.R.filter(q=>badMask(q,S)[Math.floor(mod(b,360)*2)%NB]);
 const gap=(a,b)=>mod(a-b+180,360)-180;
-function calls(ta,k){const C=[45,135,225,315],free=new Set(C),L=[];
+function calls(bd,k){const C=[45,135,225,315],free=new Set(C),L=[];
  const near=a=>[...free].sort((p,q)=>Math.abs(gap(p,a))-Math.abs(gap(q,a)))[0];
  const add=(a,b,c1,l1,l2)=>{const c=near((a+b)/2);free.delete(c);let s=null;for(let t=a+2;t<=b-2;t+=1){const g=Math.abs(gap(t,c));if(s===null||Math.abs(g-9)+(g<9?90:0)<s[1])s=[t,Math.abs(g-9)+(g<9?90:0)]}
   const t=s?s[0]:(a+b)/2,X=c<180?1:-1,Y=c>90&&c<270?1:-1,[x,y]=P(170,t),flat=Math.abs(x)>Math.abs(y),x2=X*(flat?186:112),y2=Y*164,bx=X>0?101:-199,by=Y>0?163:-199;
   L.push(`<path d="M${x} ${y}L${x2} ${y2}" stroke="${c1}" stroke-width="1.8" fill="none"/><circle cx="${x}" cy="${y}" r="3" fill="${c1}"/><rect x="${bx}" y="${by}" width="98" height="36" rx="6" fill="#0a2e35" stroke="${c1}" stroke-width="1.5"/><text x="${bx+49}" y="${by+15}" text-anchor="middle" font-size="13.5" font-weight="700" fill="${c1}">${l1}</text><text x="${bx+49}" y="${by+31}" text-anchor="middle" font-size="13.5" fill="#fff">${l2}</text>`)};
- const T=()=>ta!==null&&add(ta-22.5,ta+22.5,'#b7c6cb','凶・天一神','避ける方角'),B=()=>k&&add(k.a,k.b,'#ff8f6e',`吉・最多の${k.t}盤`,`${Math.round(mod(k.a,360))}〜${Math.round(mod(k.b,360))}度`);
- if(ta!==null&&ta%90){T();B()}else{B();T()}return L.join('')}
+ const T=()=>bd&&add(bd.a,bd.b,'#b7c6cb',`凶${bd.w}位`,bd.n),B=()=>k&&add(k.a,k.b,'#ff8f6e',`吉・最多の${k.t}盤`,`${Math.round(mod(k.a,360))}〜${Math.round(mod(k.b,360))}度`);
+ const off=q=>q?Math.min(...C.map(c=>Math.abs(gap((q.a+q.b)/2,c)))):99;if(off(bd)<off(k)){T();B()}else{B();T()}
+ if(!k)L.push(`<rect x="101" y="163" width="98" height="36" rx="6" fill="#0a2e35" stroke="#b7c6cb"/><text x="150" y="179" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">勧める方角</text><text x="150" y="194" text-anchor="middle" font-size="13.5" fill="#fff">なし</text>`);return L.join('')}
 let v;
 function dial(){let h='';const n=v.B.length,w=12;
  v.M.forEach((m,i)=>{const r=146-i*w,dim=hi&&hi!==v.B[i].n;h+=`<circle r="${r-w/2}" fill="none" stroke="#134750" stroke-width="${w-1.5}"/>`;
   for(const[a,b,y]of runs(j=>m[j]))if(y)h+=`<path d="${arc(r-w+.75,r-.75,a,b)}" fill="${hi===v.B[i].n?'#fff':'#cfe6e2'}" opacity="${dim?.22:1}"/>`});
- for(const[a,b,t]of runs(j=>v.T[j])){h+=`<path d="${arc(151,173,a,b)}" fill="${HEAT[t]}"/>`;if((t>3||t===Math.max(...v.T))&&b-a>8){const[x,y]=P(162,(a+b)/2);h+=`<text x="${x}" y="${y}" dy="5" text-anchor="middle" font-size="15" font-weight="700" fill="${t>5?'#10282c':'#fff'}">${t}</text>`}}
- const ta=v.ten===null?null:v.ten*45,best=topArc(v);
- if(ta!==null)h+=`<path d="${arc(47,174,ta-22.5,ta+22.5)}" fill="#030c0f" fill-opacity=".74" stroke="#b7c6cb" stroke-width="1.2" stroke-dasharray="4 3"/>`;
- DN.forEach((d,i)=>{const[x,y]=P(189,i*45);h+=`<text x="${x}" y="${y}" dy="5" text-anchor="middle" font-size="${i%2?13:17}" font-weight="700" fill="${v.ten===i?'#b7c6cb':'#fff'}">${d}</text>`});
+ for(const[a,b,t]of runs(j=>v.T[j]))h+=`<path d="${arc(151,173,a,b)}" fill="${HEAT[t]}"/>`;
+ const best=topArc(v),bd=badArc(v),mid=(a,b,t,c,z)=>{const[x,y]=P(162,(a+b)/2);return`<text x="${x}" y="${y}" dy="5" text-anchor="middle" font-size="${z}" font-weight="700" fill="${c}">${t}</text>`};
+ for(const[a,b,w]of runs(j=>ng(v,j)?v.W[j]:0))if(w)h+=`<path d="${arc(47,174,a,b)}" fill="#030c0f" fill-opacity="${[0,.8,.7,.6][w]}"/>`+(b-a>13?mid(a,b,'凶'+w,'#b7c6cb',13):'');
+ for(const[a,b,w]of runs(j=>v.W[j]>3?v.W[j]:0))if(w)h+=`<path d="${arc(174.5,177.5,a,b)}" fill="#b7c6cb"/>`;
+ for(const[a,b,t]of runs(j=>okT(v,j)))if(t&&(t>3||t===best?.t)&&b-a>8)h+=mid(a,b,t,t>5?'#10282c':'#fff',15);
+ DN.forEach((d,i)=>{const[x,y]=P(189,i*45);h+=`<text x="${x}" y="${y}" dy="5" text-anchor="middle" font-size="${i%2?13:17}" font-weight="700" fill="${ng(v,i*90)?'#8fa3a8':'#fff'}">${d}</text>`});
  const[az,al]=sunAz(v.x);if(al>0){const[x,y]=P(147+1,az);h+=`<circle cx="${x}" cy="${y}" r="6" fill="#ff5a36" stroke="#fff" stroke-width="2"><title>太陽</title></circle>`}
  const[x1,y1]=P(48,bear),[x2,y2]=P(149,bear);h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0e3b43" stroke-width="5"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ff5a36" stroke-width="2.5"/>`;
  const on=v.B.map((b,i)=>v.M[i][bear*2]?[b.k,140-i*w]:0).filter(Boolean);
  for(const[,q]of on){const[x,y]=P(q,bear);h+=`<circle cx="${x}" cy="${y}" r="4" fill="#ff5a36" stroke="#fff" stroke-width="1.5"/>`}
  if(on.length){const H=on.length*15+7,W=50,a=bear*RAD,o=W/2*Math.abs(Math.cos(a))+H/2*Math.abs(Math.sin(a))+9,[x,y]=P(101,bear).map(Number),X=x+o*Math.cos(a),Y=y+o*Math.sin(a);
   h+=`<rect x="${X-W/2}" y="${Y-H/2}" width="${W}" height="${H}" rx="6" fill="#fff"/>`+on.map(([k],i)=>`<text x="${X}" y="${Y-H/2+15+i*15}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#10282c">${k}</text>`).join('')}
- h+=calls(ta,best);
+ h+=calls(bd,best);
  h+=`<circle r="47" fill="#0a2e35"/><text y="4" text-anchor="middle" font-size="31" font-weight="700" fill="#fff">${v.T[bear*2]}</text><text y="22" text-anchor="middle" font-size="13" fill="#cfe6e2">盤が吉</text>`;
  $('dial').innerHTML=h}
+const TIER=[['','最優先で避ける'],['','避ける'],['','避ける'],['','注意'],['','注意・用途次第'],['','日常の目安']];
+function tiers(){const X=new Set(badsAt(v,bear));$('tiers').innerHTML=TIER.map(([,w],i)=>{const G={};for(const q of v.R)if(q.r===i+1)(G[q.n+'|'+q.g[0]]??={n:q.n,d:q.g[0],c:[],h:0}),G[q.n+'|'+q.g[0]].c.push(q.c),X.has(q)&&(G[q.n+'|'+q.g[0]].h=1);
+ const L=Object.values(G);return`<li class="${i<3?'x':''}"><b>${i+1}位</b><span>${L.length?L.map(q=>`<span class="${q.h?'hit':''}">${q.n}${/[年月日時]/.test(q.c[0])?`（${q.c.join('・')}）`:''} <strong>${DN[q.d]}</strong></span>`).join(''):'<em>この時間帯はなし</em>'}<small>${w}</small></span></li>`}).join('')}
 function read(){const i=bear*2,on=v.B.filter((_,j)=>v.M[j][i]),f=new Set(on.map(b=>b.f)).size,d=Math.round(bear/45)%8;
- $('rd').textContent=`${DN[d]} ${bear}度`;$('rc').textContent=on.length?`${on.length}盤・${f}占術が吉`:'吉とする占術なし';$('rb').textContent=v.ten===d?'天一神の方角（凶）':'';
+ $('rd').textContent=`${DN[d]} ${bear}度`;$('rc').textContent=on.length?`${on.length}盤・${f}占術が吉`:'吉とする占術なし';const X=badsAt(v,bear);$('rb').textContent=X.length?`凶${X[0].r}位 ${X[0].n}${X.length>1?` ほか${X.length-1}つ`:''}${X[0].r>3?'（注意）':'（避ける）'}`:'凶なし';tiers();
  $('list').innerHTML=v.B.map((b,j)=>`<button data-n="${b.n}" class="${hi===b.n?'on':''}" aria-pressed="${hi===b.n}"><i class="${v.M[j][i]?'y':''}">${v.M[j][i]?'吉':'―'}</i><span><b>${b.n}</b><small>${b.w}</small></span><small>${b.z?`冬至から約${b.z}日`:'冬至ちょうど'}</small></button>`).join('')}
 function show(){v=at(cur);$('slot').textContent=`${day(v.a)}${hm(v.a)}〜${hm(v.b)}`;
  const t=terms[lastLE(terms.filter(t=>t[1]===0),v.x,e=>e[0])]&&terms.filter(t=>t[1]===0),z=t[lastLE(t,v.x,e=>e[0])];
@@ -246,15 +278,15 @@ function show(){v=at(cur);$('slot').textContent=`${day(v.a)}${hm(v.a)}〜${hm(v.
  const[y,m,d]=ymd(Math.floor(v.x)),q=hm(v.x).padStart(5,'0');$('when').value=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}T${q}`;
  $('bear').value=bear;dial();read();const wk=Math.floor((cur[0]-Math.floor(nowX()))/7);if(wk>=0)week=wk;fcast();draw()}
 function soon(){let c=fromX(nowX());const L=[];for(let i=0;i<91;i++,c=step(c,1)){const u=at(c);const k=topArc(u),best=k?k.t:0,seg=k&&[k.a,k.b];
-  if(best>=4)L.push({c,u,best,seg})}
+  if(best>=3)L.push({c,u,best,seg})}
  L.sort((p,q)=>q.best-p.best||p.u.a-q.u.a);const T=L.slice(0,6).sort((p,q)=>p.u.a-q.u.a);
- $('soon').innerHTML=T.map((r,i)=>{const m=mod((r.seg[0]+r.seg[1])/2,360);return`<button data-i="${i}"><i class="y">${r.best}盤</i><span><b>${day(r.u.a)}${hm(r.u.a)}〜${hm(r.u.b)}</b><small>${DN[Math.round(m/45)%8]}　${Math.round(mod(r.seg[0],360))}〜${Math.round(mod(r.seg[1],360))}度</small></span><small>見る</small></button>`}).join('')||'<p>4盤以上そろう時間帯はありません。</p>';
+ $('soon').innerHTML=T.map((r,i)=>{const m=mod((r.seg[0]+r.seg[1])/2,360);return`<button data-i="${i}"><i class="y">${r.best}盤</i><span><b>${day(r.u.a)}${hm(r.u.a)}〜${hm(r.u.b)}</b><small>${DN[Math.round(m/45)%8]}　${Math.round(mod(r.seg[0],360))}〜${Math.round(mod(r.seg[1],360))}度</small></span><small>見る</small></button>`}).join('')||'<p>3盤以上そろう時間帯はありません。</p>';
  $('soon').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=T[b.dataset.i];cur=r.c;bear=Math.round(mod((r.seg[0]+r.seg[1])/2,360))%360;show();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
 // ---- 球面の方位・距離 ----
 const brg=(a,b)=>{const p=a.lat*RAD,q=b.lat*RAD,l=(b.lng-a.lng)*RAD;return mod(Math.atan2(Math.sin(l)*Math.cos(q),Math.cos(p)*Math.sin(q)-Math.sin(p)*Math.cos(q)*Math.cos(l))/RAD,360)};
 const dist=(a,b)=>{const p=a.lat*RAD,q=b.lat*RAD,x=Math.sin((q-p)/2)**2+Math.cos(p)*Math.cos(q)*Math.sin((b.lng-a.lng)*RAD/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 const dest=(a,t,km)=>{const d=km/6371,p=a.lat*RAD,b=t*RAD,q=Math.asin(Math.sin(p)*Math.cos(d)+Math.cos(p)*Math.sin(d)*Math.cos(b));return[q/RAD,a.lng+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(p),Math.cos(d)-Math.sin(p)*Math.sin(q))/RAD]};
-const sec8=b=>Math.floor(mod(b+22.5,360)/45),score=(u,b)=>u.ten===sec8(b)?-1:u.T[Math.floor(mod(b,360)*2)%NB];
+const sec8=b=>Math.floor(mod(b+22.5,360)/45),score=(u,b)=>{const j=Math.floor(mod(b,360)*2)%NB;return ng(u,j)?-u.W[j]:u.T[j]};
 const dn=b=>`${DN[sec8(b)]} ${Math.round(b)%360}度`,km=d=>d<10?d.toFixed(1):Math.round(d),RATE={car:40,train:45,walk:4.5};
 const trip=d=>d*1.3/RATE[G.mode]/24,mins=t=>{const m=Math.max(1,Math.round(t*1440));return m<60?`${m}分`:`${Math.floor(m/60)}時間${m%60?m%60+'分':''}`};
 const when=x=>day(x)+hm(x);
@@ -264,23 +296,23 @@ function plan(){const O=G.from,D=G.to,d=dist(O,D),b=brg(O,D),n0=nowX(),end=n0+ +
  for(let c=fromX(n0);;c=step(c,1)){const u=at(c);if(u.a>end)break;const o=Math.floor((u.a+u.b)/2),t=Math.max(u.a,n0,o+h0),e=Math.min(u.b,o+h1);if(e-t>=10/1440)slots.push({c,u,t,e})}
  if(d<.2){$('plans').innerHTML='<p>出発地と目的地が同じです。目的地を選び直してください。</p>';return}
  const dir=slots.map(s=>({s,q:score(s.u,b)})).filter(x=>x.q>0).sort((x,y)=>y.q-x.q||x.s.t-y.s.t),top=dir[0]?.q||0,best={};
- for(const s of slots){const o=Math.floor(s.t);best[o]=Math.max(best[o]??-1,score(s.u,b))}
+ for(const s of slots){const o=Math.floor(s.t);best[o]=Math.max(best[o]??-9,score(s.u,b))}
  dir.slice(0,3).forEach(x=>plans.push({legs:[{from:O,to:D,b,d,q:x.q,s:x.s,t:x.s.t,e:x.s.e}]}));
  const lo=G.mode==='walk'?.8:4,lim=Math.max(d*1.5,d+(G.mode==='walk'?2:12)),W=GEO.places.map(p=>{const w=pt(p),d1=dist(O,w);return{w,d1,d2:dist(w,D)}}).filter(x=>x.d1>=lo&&x.d2>=lo&&x.d1+x.d2<=lim).sort((x,y)=>x.d1+x.d2-y.d1-y.d2).slice(0,70),via=[];
  for(const{w,d1,d2}of W){const b1=brg(O,w),b2=brg(w,D);let k=null;
-  slots.forEach((s,i)=>{const need=Math.max(4,best[Math.floor(s.t)]+1),q1=score(s.u,b1);if(q1<need)return;const ready=s.t+trip(d1)+G.stay/1440,late=ready+(G.stay==='600'?.6:.3);
+  slots.forEach((s,i)=>{const need=Math.max(4,Math.max(0,best[Math.floor(s.t)])+1),q1=score(s.u,b1);if(q1<need)return;const ready=s.t+trip(d1)+G.stay/1440,late=ready+(G.stay==='600'?.6:.3);
    for(let j=i;j<slots.length&&slots[j].t<late;j++){const z=slots[j],t=Math.max(z.t,ready);if(z.e-t<10/1440)continue;const q2=score(z.u,b2);if(q2<need)continue;
     const g=Math.min(q1,q2)*10+q1+q2-((d1+d2)/d-1)*8-(t-ready)*6-(s.t-n0)*.15;if(!k||g>k.g)k={g,dd:best[Math.floor(s.t)],legs:[{from:O,to:w,b:b1,d:d1,q:q1,s,t:s.t,e:s.e},{from:w,to:D,b:b2,d:d2,q:q2,s:z,t,e:z.e}]}}});
   if(k)via.push(k)}
  via.sort((x,y)=>y.g-x.g);plans.push(...via.slice(0,3));listPlans(d,b,top,via.length)}
 const gmap=l=>'https://www.google.com/maps/dir/?'+new URLSearchParams({api:1,origin:l.from.lat+','+l.from.lng,destination:l.to.lat+','+l.to.lng,travelmode:{car:'driving',train:'transit',walk:'walking'}[G.mode]});
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-function listPlans(d,b,top,nv){const ln=l=>`${when(l.t)}〜${hm(l.e)} に出発`,meta=l=>`${dn(l.b)}・約${km(l.d*(1.3))}km・${mins(trip(l.d))}`;
- $('plans').innerHTML=`<p>${esc(G.from.n)}から見た${esc(G.to.n)}は <b>${dn(b)}</b>、直線で${km(d)}km。</p>`+(plans.length?plans.map((p,i)=>`<article class="${i===sel?'on':''}"><h3>${p.legs[1]?`${esc(p.legs[0].to.n)}を経由・どちらも吉${Math.min(p.legs[0].q,p.legs[1].q)}盤以上`:`直行・吉${p.legs[0].q}盤`}</h3>${p.legs[1]?`<ol>${p.legs.map(l=>`<li>${ln(l)}、${esc(l.to.n)}へ（吉${l.q}盤）<br><small>${meta(l)}</small></li>`).join('')}</ol><p><small>この日の直行は${p.dd<0?'凶（天一神）だけ':`吉${p.dd}盤まで`}</small></p>`:`<p>${ln(p.legs[0])}<br><small>${meta(p.legs[0])}</small></p>`}<div class="go">${p.legs.map((l,j)=>`<button data-i="${i}" data-j="${j}">${p.legs[1]?`${j+1}区間目を`:''}地図で見る</button>`).join('')}${p.legs.map((l,j)=>`<a href="${gmap(l).replace(/&/g,'&amp;')}" target="_blank" rel="noopener">${p.legs[1]?`${j+1}区間目の`:''}道順（Googleマップ）</a>`).join('')}</div></article>`).join(''):'<p>この期間と時間帯には、吉とする盤がありません。期間か時間を広げてください。</p>')
+function listPlans(d,b,top,nv){const ln=l=>`${when(l.t)}〜${hm(l.e)} に出発`,meta=l=>{const X=badsAt(l.s.u,l.b);return`${dn(l.b)}・約${km(l.d*1.3)}km・${mins(trip(l.d))}${X.length?`<br>注意：${[...new Set(X.map(q=>`${q.n}（${q.r}位）`))].join('、')}`:'<br>凶なし'}`};
+ $('plans').innerHTML=`<p>${esc(G.from.n)}から見た${esc(G.to.n)}は <b>${dn(b)}</b>、直線で${km(d)}km。</p>`+(plans.length?plans.map((p,i)=>`<article class="${i===sel?'on':''}"><h3>${p.legs[1]?`${esc(p.legs[0].to.n)}を経由・どちらも吉${Math.min(p.legs[0].q,p.legs[1].q)}盤以上`:`直行・吉${p.legs[0].q}盤`}</h3>${p.legs[1]?`<ol>${p.legs.map(l=>`<li>${ln(l)}、${esc(l.to.n)}へ（吉${l.q}盤）<br><small>${meta(l)}</small></li>`).join('')}</ol><p><small>この日の直行は${p.dd<0?'凶3位以内の方角だけ':`吉${p.dd}盤まで`}</small></p>`:`<p>${ln(p.legs[0])}<br><small>${meta(p.legs[0])}</small></p>`}<div class="go">${p.legs.map((l,j)=>`<button data-i="${i}" data-j="${j}">${p.legs[1]?`${j+1}区間目を`:''}地図で見る</button>`).join('')}${p.legs.map((l,j)=>`<a href="${gmap(l).replace(/&/g,'&amp;')}" target="_blank" rel="noopener">${p.legs[1]?`${j+1}区間目の`:''}道順（Googleマップ）</a>`).join('')}</div></article>`).join(''):'<p>この期間と時間帯には、勧められる時間がありません（吉がないか、凶3位以内の方角です）。期間か時間を広げてください。</p>')
  +(nv?'':`<p class="note">直行より吉が増える経由地（両区間とも4盤以上）は、この条件では見つかりませんでした。</p>`)}
 // ---- 予報 ----
 function fcast(){const base=Math.floor(nowX())+week*7;let h='<tr><th></th>';for(let s=0;s<12;s++)h+=`<th>${Math.round(mod((span([base,s])[0]-base)*24,24))%24}</th>`;h+='</tr>';
- for(let i=0;i<7;i++){const[,m,d,w]=ymd(base+i);h+=`<tr><th scope="row">${m}/${d}${WD[w]}</th>`;for(let s=0;s<12;s++){const u=at([base+i,s]),q=score(u,bear),n=q<0;h+=`<td><button data-o="${base+i}" data-s="${s}" class="${n?'n':q>2?'h'+Math.min(q,5):''}${cur[0]===base+i&&cur[1]===s?' cur':''}" aria-label="${day(base+i)}${hm(u.a)}から ${n?'凶':q+'盤'}">${n?'凶':q}</button></td>`}h+='</tr>'}
+ for(let i=0;i<7;i++){const[,m,d,w]=ymd(base+i);h+=`<tr><th scope="row">${m}/${d}${WD[w]}</th>`;for(let s=0;s<12;s++){const u=at([base+i,s]),q=score(u,bear),n=q<0;h+=`<td><button data-o="${base+i}" data-s="${s}" class="${n?'n':q>2?'h'+Math.min(q,5):''}${cur[0]===base+i&&cur[1]===s?' cur':''}" aria-label="${day(base+i)}${hm(u.a)}から ${n?'凶'+-q+'位':q+'盤'}">${n?'凶'+-q:q}</button></td>`}h+='</tr>'}
  $('fc').innerHTML=h;$('fct').textContent=`${DN[sec8(bear)]} ${bear}度の予報`;$('fcp').disabled=week<=0}
 // ---- 地図 ----
 function initMap(){if(!window.L){$('mmsg').textContent='地図の部品を読み込めませんでした。通信を確認して開き直してください。';return}
@@ -299,12 +331,12 @@ function fit(){if(!map)return;const P=plans[sel]?plans[sel].legs.flatMap(l=>[l.f
 const line=(a,b)=>{const t=brg(a,b),d=dist(a,b);if(d<1)return[[a.lat,a.lng],[b.lat,b.lng]];return Array.from({length:25},(_,i)=>i===24?[b.lat,b.lng]:dest(a,brg(a,b),d*i/24))};
 function draw(){if(!v)return;$('mt').textContent=`${day(v.a)}${hm(v.a)}〜${hm(v.b)}`;if(!map)return;over.clearLayers();const f=focus(),O=f.from,R=Math.max(3,f.d*1.2),opt=(c,o)=>({stroke:false,fillColor:c,fillOpacity:o,interactive:false});
  const fan=(a,b)=>{const p=[[O.lat,O.lng]];for(let t=a;t<b;t+=2)p.push(dest(O,t,R));p.push(dest(O,b,R));return p},spot=b=>{const z=map.getSize();for(let f=.6;f>.12;f-=.06){const q=map.latLngToContainerPoint(dest(O,b,R*f));if(q.x>70&&q.x<z.x-70&&q.y>52&&q.y<z.y-34)return dest(O,b,R*f)}return dest(O,b,R*.5)},tag=(t,b,c)=>L.marker(spot(b),{interactive:false,icon:L.divIcon({className:'',html:`<div class="tag ${c}">${t}</div>`,iconSize:[0,0]})}).addTo(over);
- const ta=v.ten===null?null:v.ten*45,k=topArc(v);
- for(const[a,b,t]of runs(j=>sec8(j/2)===v.ten?0:v.T[j]))if(t>2)L.polygon(fan(a,b),opt('#ff5a36',t>4?.55:t>3?.36:.16)).addTo(over);
- if(ta!==null)L.polygon(fan(ta-22.5,ta+22.5),opt('#030c0f',.62)).addTo(over);
+ const bd=badArc(v),k=topArc(v);
+ for(const[a,b,t]of runs(j=>okT(v,j)))if(t>2)L.polygon(fan(a,b),opt('#ff5a36',t>4?.55:t>3?.36:.16)).addTo(over);
+ for(const[a,b,w]of runs(j=>ng(v,j)?v.W[j]:0))if(w)L.polygon(fan(a,b),opt('#030c0f',[0,.66,.5,.34][w])).addTo(over);
  const legs=plans[sel]?plans[sel].legs:[f];legs.forEach((l,j)=>{const act=!plans[sel]||j===leg;L.polyline(line(l.from,l.to),{color:'#fff',weight:act?8:5,opacity:.9,interactive:false}).addTo(over);L.polyline(line(l.from,l.to),{color:'#0e3b43',weight:act?4:2.5,dashArray:act?null:'6 6',interactive:false}).addTo(over)});
  const pin=(p,t)=>L.marker([p.lat,p.lng],{interactive:false,icon:L.divIcon({className:'',html:`<div class="tag" style="transform:translate(-50%,-135%)">${esc(t)}</div>`,iconSize:[0,0]})}).addTo(over)&&L.circleMarker([p.lat,p.lng],{radius:7,color:'#fff',weight:3,fillColor:'#0e3b43',fillOpacity:1,interactive:false}).addTo(over);
- if(ta!==null)tag('凶・天一神',ta,'n');if(k)tag(`吉・最多の${k.t}盤`,(k.a+k.b)/2,'y');
+ if(bd)tag(`凶${bd.w}位・${bd.n}`,(bd.a+bd.b)/2,'n');if(k)tag(`吉・最多の${k.t}盤`,(k.a+k.b)/2,'y');
  pin(legs[0].from,'出発');if(legs[1])pin(legs[0].to,'経由 '+legs[0].to.n);pin(legs.at(-1).to,G.to.n)}
 const saveG=()=>{try{localStorage.setItem('houi-pub-map',JSON.stringify(G))}catch{}};
 function setPt(w,p){G[w]=p;saveG();syncG();$('mmsg').textContent=`${w==='to'?'目的地':'出発地'}を${p.n}にしました。`;
@@ -329,7 +361,7 @@ $('first').hidden=!!seen;
 $('ok1').onclick=()=>{const y=+$('born').value;if(!(Number.isInteger(y)&&y>=1900&&y<=2100)){$('msg1').textContent='西暦4けたで入れてください。';return}
  S.star=String(wrap(1-(y-2026)));S.sex=$('sex1').value;$('star').value=S.star;$('sex').value=S.sex;$('born').value='';memo.clear();save();show();later();$('first').hidden=true};
 let F=null;
-function freq(){const H=Array(9).fill(0);let n=0;let R=1;const rnd=()=>(R=R*48271%2147483647)/2147483647;for(let i=0;i<6000;i++){const o=ord(2000,1,1)+Math.floor(rnd()*21915),s=Math.floor(rnd()*12),B=boards(o,s,o+(s?s/12:1/48),S);let m=0;for(const q of tally(lucky(B,S)))if(q>m)m=q;H[m]++;n++}
+function freq(){const H=Array(9).fill(0);let n=0;let R=1;const rnd=()=>(R=R*48271%2147483647)/2147483647;for(let i=0;i<4000;i++){const o=ord(2000,1,1)+Math.floor(rnd()*21915),s=Math.floor(rnd()*12),B=boards(o,s,o+(s?s/12:1/48),S);const T=tally(lucky(B,S)),W=worst(bads(o,s,o+(s?s/12:1/48),S),S);let m=0;for(let j=0;j<NB;j++)if(T[j]>m&&!(W[j]>0&&W[j]<4))m=T[j];H[m]++;n++}
  F=[3,4,5,6].map(k=>[k,H.slice(k).reduce((a,b)=>a+b)/n*100]);drawF()}
 function drawF(){if(!F)return;const t=v.T[bear*2];$('freq').innerHTML=F.map(([k,p])=>`<div class="${t===k||k===6&&t>6?'me':''}"><span>${k}盤以上</span><u><s style="width:${p}%"></s></u><span>約${Math.round(p)||'1未満'}%</span></div>`).join('')}
 const later=()=>{clearTimeout(busy);busy=setTimeout(()=>{soon();freq();plan()},60)};
