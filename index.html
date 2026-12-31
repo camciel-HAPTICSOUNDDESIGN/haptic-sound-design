@@ -104,7 +104,7 @@ section,.mapw,.top{scroll-margin-top:52px}
 <p class="note">方角は出発地と行き先を結ぶ直線で見ます。道路の曲がりは判定に入りません。経由案は、経由地に滞在した後、そこを新しい出発点として方角を取り直す「方違え」の考え方です。何時間の滞在で起点が替わるかは流派で違います。距離と所要は直線からの目安なので、出発前に経路を確認してください。</p></section>
 <section id="fcs" class="wide"><div class="fch"><h2 id="fct"></h2><button id="fcp">← 前の週</button><button id="fcn">次の週 →</button></div><table id="fc"></table><p class="note">数字は吉とする盤の数、「凶1」〜「凶3」は避ける方角とその順位です。上の列は、その時間帯が始まる時刻（約）。押すと盤と地図がその時間に変わります。</p></section>
 <style>#tiers{list-style:none;margin:0;padding:0}#tiers li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px 4px;border-top:1px solid var(--line)}#tiers li:last-child{border-bottom:1px solid var(--line)}#tiers li>b{font-size:18px}#tiers .x>b{color:#fff;background:#2b3b3f;border-radius:6px;text-align:center;align-self:start}#tiers li>span{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}#tiers small{flex-basis:100%;font-size:13px;color:var(--sub)}#tiers em{font-style:normal;color:var(--sub)}#tiers .hit{outline:2px solid var(--hot);border-radius:4px;padding:0 4px}</style>
-<section id="bad"><h2>凶の順位（この時間帯）</h2><ol id="tiers"></ol><p class="note">1〜3位の方角は暗く塗り、「最多」と移動案の候補から外します。4〜6位は外周の細い灰色の線だけで示します。枠で囲んだものが、いま針の指す方角の凶です。順位は異なる占術を1本に並べた目安で、効き目の強さを測ったものではありません。</p></section>
+<section id="bad"><h2>凶の順位（この時間帯）</h2><ol id="tiers"></ol><p class="note">1〜3位の方角は暗く塗り、「最多」と移動案の候補から外します。4〜6位は外周の細い灰色の線だけで示します。死門は、より重い凶に隠れても分かるように、盤の上に名前と白い点線の枠を出します。枠で囲んだものが、いま針の指す方角の凶です。太陽の丸は、その時刻に太陽が見える方角で、吉凶の判定には使いません。順位は異なる占術を1本に並べた目安で、効き目の強さを測ったものではありません。</p></section>
 <section><h2>この方角を吉とする占術</h2><div class="rows" id="list"></div><p class="note">並びは冬至点からの近さ順で、円盤の外側の輪から同じ順。行を押すと、その輪だけを強調します。</p></section>
 <section><h2>重なりの多い時間帯（7日以内）</h2><div class="rows" id="soon"></div><p class="note">凶1〜3位の方角は除いています。時刻は選んだ経度の目安です。</p></section>
 <section><h2>この重なりは珍しいか</h2><div class="freq" id="freq"></div><p class="note">60年分から抜き出した時間帯のうち、凶1〜3位を除いたどこかの方角で、その数以上そろう割合です。占術どうしの重なり方は、偶然の予想と同じでした。数の多さは「当たりやすさ」を表しません。</p></section>
@@ -257,12 +257,13 @@ function dial(){let h='';const n=v.B.length,w=12;
  for(const[a,b,w]of runs(j=>v.W[j]>3?v.W[j]:0))if(w)h+=`<path d="${arc(174.5,177.5,a,b)}" fill="#b7c6cb"/>`;
  for(const[a,b,t]of runs(j=>okT(v,j)))if(t&&(t>3||t===best?.t)&&b-a>8)h+=mid(a,b,t,t>5?'#10282c':'#fff',15);
  DN.forEach((d,i)=>{const[x,y]=P(189,i*45);h+=`<text x="${x}" y="${y}" dy="5" text-anchor="middle" font-size="${i%2?13:17}" font-weight="700" fill="${ng(v,i*90)?'#8fa3a8':'#fff'}">${d}</text>`});
- const[az,al]=sunAz(v.x);if(al>0){const[x,y]=P(147+1,az);h+=`<circle cx="${x}" cy="${y}" r="6" fill="#ff5a36" stroke="#fff" stroke-width="2"><title>太陽</title></circle>`}
+ const[az,al]=sunAz(v.x);if(al>0){const[x,y]=P(147+1,az);h+=`<circle cx="${x}" cy="${y}" r="6" fill="#ff5a36" stroke="#fff" stroke-width="2"/>`;const[u,w0]=P(129,az);h+=`<text x="${u}" y="${w0}" dy="5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" stroke="#0a2e35" stroke-width="4" paint-order="stroke">太陽</text>`}
+ let near=false;const sm=v.R.find(q=>q.n==='死門');if(sm){const a=sm.g[0]*45,[x,y]=P(107,a).map(Number);near=Math.abs(mod(a-bear+180,360)-180)<34;h+=`<path d="${arc(151,173,a-22.5,a+22.5)}" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3"/>`;if(!near)h+=`<rect x="${x-21}" y="${y-11}" width="42" height="22" rx="6" fill="#030c0f" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="${y}" dy="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">死門</text>`}
  const[x1,y1]=P(48,bear),[x2,y2]=P(149,bear);h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0e3b43" stroke-width="5"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ff5a36" stroke-width="2.5"/>`;
  const on=v.B.map((b,i)=>v.M[i][bear*2]?[b.k,140-i*w]:0).filter(Boolean);
  for(const[,q]of on){const[x,y]=P(q,bear);h+=`<circle cx="${x}" cy="${y}" r="4" fill="#ff5a36" stroke="#fff" stroke-width="1.5"/>`}
- if(on.length){const H=on.length*15+7,W=50,a=bear*RAD,o=W/2*Math.abs(Math.cos(a))+H/2*Math.abs(Math.sin(a))+9,[x,y]=P(101,bear).map(Number),X=x+o*Math.cos(a),Y=y+o*Math.sin(a);
-  h+=`<rect x="${X-W/2}" y="${Y-H/2}" width="${W}" height="${H}" rx="6" fill="#fff"/>`+on.map(([k],i)=>`<text x="${X}" y="${Y-H/2+15+i*15}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#10282c">${k}</text>`).join('')}
+ if(on.length||near){const H=on.length?on.length*15+7:0,W=50,a=bear*RAD,o=W/2*Math.abs(Math.cos(a))+H/2*Math.abs(Math.sin(a))+9,[x,y]=P(101,bear).map(Number),X=x+o*Math.cos(a),Y=y+o*Math.sin(a);
+  h+=(H?`<rect x="${X-W/2}" y="${Y-H/2}" width="${W}" height="${H}" rx="6" fill="#fff"/>`:'')+(near?`<rect x="${X-W/2}" y="${Y+(H?H/2+2:-11)}" width="${W}" height="22" rx="6" fill="#030c0f" stroke="#fff" stroke-width="1.5"/><text x="${X}" y="${Y+(H?H/2+18:5)}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">死門</text>`:'')+on.map(([k],i)=>`<text x="${X}" y="${Y-H/2+15+i*15}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#10282c">${k}</text>`).join('')}
  h+=calls(bd,best);
  h+=`<circle r="47" fill="#0a2e35"/><text y="4" text-anchor="middle" font-size="31" font-weight="700" fill="#fff">${v.T[bear*2]}</text><text y="22" text-anchor="middle" font-size="13" fill="#cfe6e2">盤が吉</text>`;
  $('dial').innerHTML=h}
@@ -336,7 +337,7 @@ function draw(){if(!v)return;$('mt').textContent=`${day(v.a)}${hm(v.a)}〜${hm(v
  for(const[a,b,w]of runs(j=>ng(v,j)?v.W[j]:0))if(w)L.polygon(fan(a,b),opt('#030c0f',[0,.66,.5,.34][w])).addTo(over);
  const legs=plans[sel]?plans[sel].legs:[f];legs.forEach((l,j)=>{const act=!plans[sel]||j===leg;L.polyline(line(l.from,l.to),{color:'#fff',weight:act?8:5,opacity:.9,interactive:false}).addTo(over);L.polyline(line(l.from,l.to),{color:'#0e3b43',weight:act?4:2.5,dashArray:act?null:'6 6',interactive:false}).addTo(over)});
  const pin=(p,t)=>L.marker([p.lat,p.lng],{interactive:false,icon:L.divIcon({className:'',html:`<div class="tag" style="transform:translate(-50%,-135%)">${esc(t)}</div>`,iconSize:[0,0]})}).addTo(over)&&L.circleMarker([p.lat,p.lng],{radius:7,color:'#fff',weight:3,fillColor:'#0e3b43',fillOpacity:1,interactive:false}).addTo(over);
- if(bd)tag(`凶${bd.w}位・${bd.n}`,(bd.a+bd.b)/2,'n');if(k)tag(`吉・最多の${k.t}盤`,(k.a+k.b)/2,'y');
+ const sm=v.R.find(q=>q.n==='死門'),same=sm&&bd&&bd.n!=='死門'&&Math.abs(gap(sm.g[0]*45,(bd.a+bd.b)/2))<40;if(bd)tag(`凶${bd.w}位・${bd.n}${same?'＋死門':''}`,(bd.a+bd.b)/2,'n');if(sm&&!same&&bd?.n!=='死門')tag('凶2位・死門',sm.g[0]*45,'n');if(k)tag(`吉・最多の${k.t}盤`,(k.a+k.b)/2,'y');
  pin(legs[0].from,'出発');if(legs[1])pin(legs[0].to,'経由 '+legs[0].to.n);pin(legs.at(-1).to,G.to.n)}
 const saveG=()=>{try{localStorage.setItem('houi-pub-map',JSON.stringify(G))}catch{}};
 function setPt(w,p){G[w]=p;saveG();syncG();$('mmsg').textContent=`${w==='to'?'目的地':'出発地'}を${p.n}にしました。`;
