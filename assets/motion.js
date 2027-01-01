@@ -188,12 +188,12 @@
     ORBS.forEach(function (o) { var d = doc.createElement('span'); d.className = 'hsd-orb'; d.style.background = o[0]; d.style.left = o[1]; d.style.top = o[2]; bg.appendChild(d); });
     wrap.insertBefore(bg, wrap.firstChild);
     $$('.hsd-orb', bg).forEach(function (d, i) {
-      var k = [.45, .3, .5, .35, .4][i];
+      var k = [.8, .6, .9, .65, .75][i];
       G.to(d, { y: function () { return -(doc.documentElement.scrollHeight - innerHeight) * k; }, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true, invalidateOnRefresh: true } });
     });
-    /* 布の質感：スクロール量の35%ぶん、さらに上へずらす → 手前より速く流れて見える */
+    /* 布の質感：スクロール量の35%ぶん、スクロール量の70%ぶんさらに上へずらす → 手前より速く流れて見える */
     var ticking = false;
-    function bgMove() { ticking = false; root.style.setProperty('--hsd-bgy', (-window.pageYOffset * 0.35).toFixed(1) + 'px'); }
+    function bgMove() { ticking = false; root.style.setProperty('--hsd-bgy', (-window.pageYOffset * 0.7).toFixed(1) + 'px'); }
     window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(bgMove); } }, { passive: true });
     bgMove();
   }
