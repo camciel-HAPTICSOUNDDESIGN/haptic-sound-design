@@ -31,7 +31,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--hot);outline-offset
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.seg button{line-height:1.3;padding:6px 2px;font-weight:700}.seg small{display:block;font-size:13px;font-weight:400}.seg button[aria-pressed=true],.top .seg button[aria-pressed=true]{background:#c2330f;border-color:#c2330f;color:#fff}
 .bc{display:inline-block;font-size:14px;font-weight:700;line-height:1.5;padding:0 7px;margin-right:5px;border-radius:6px;border:1px solid currentColor;white-space:nowrap}.bc.y{background:#c2330f;border-color:#c2330f;color:#fff}.bc.n{background:#030c0f;border-color:#b7c6cb;color:#b7c6cb}.read em small{display:block;font-size:14px}
 #cy{width:100%;border-collapse:separate;border-spacing:1px;table-layout:fixed;margin-top:10px}#cy th{font-size:14px;font-weight:700;color:var(--ink);padding:0;white-space:nowrap}#cy th small{font-size:11px;font-weight:400}#cy th:first-child{width:22px}#cy tbody tr:nth-child(5n) td,#cy tbody tr:nth-child(5n) th{padding-bottom:6px}
-#cy thead th{position:sticky;top:45px;z-index:2;background:var(--bg);height:30px}#cy td{padding:0}#cy td button{display:block;width:100%;min-height:42px;padding:0;border:0;border-radius:3px;font-size:12px;letter-spacing:-.02em;line-height:1.15;background:none;color:var(--sub);overflow:hidden;white-space:nowrap}#cy td b{display:block;font-size:17px;line-height:1.1}
+#cy thead th{position:sticky;top:63px;z-index:2;background:var(--bg);height:30px}#cy td{padding:0}#cy td button{display:block;width:100%;min-height:42px;padding:0;border:0;border-radius:3px;font-size:12px;letter-spacing:-.02em;line-height:1.15;background:none;color:var(--sub);overflow:hidden;white-space:nowrap}#cy td b{display:block;font-size:17px;line-height:1.1}
 .cal .l1,#fc .l1{background:light-dark(#fae6df,#432f2a)!important;color:light-dark(#6b2c19,#f3cfc3)!important}.cal .l2,#fc .l2{background:light-dark(#f4ab95,#a13d25)!important;color:light-dark(#3d1308,#fff)!important}.cal .l3,#fc .l3{background:light-dark(#cf3713,#ff5a36)!important;color:light-dark(#fff,#10282c)!important}#cy .n{background:light-dark(#dfe6e7,#030c0f);color:light-dark(#4b6468,#8fa3a8)}
 .cal .we{box-shadow:inset 0 -4px 0 light-dark(#1d6f8a,#7fd0ea)}.lg .we{background:light-dark(#eef3f2,#12292e)}#cy .old{opacity:.45}#cy .td{outline:2px solid var(--ink);outline-offset:-2px}#cy .cur{outline:3px solid var(--ink);outline-offset:-1px;opacity:1}
 .lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;font-size:14px}.lg i{font-style:normal;font-weight:700;display:inline-grid;place-items:center;min-width:26px;height:24px;border-radius:4px;margin-right:5px}
@@ -48,17 +48,9 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--hot);outline-offset
 .read strong{font-size:34px;line-height:1.1}.read em{font-style:normal;color:var(--pale)}
 .read .bad{color:#b7c6cb;font-weight:700}
 #bear{width:100%;padding:0;accent-color:var(--hot)}
-@media(min-width:820px){.top .w{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-content:center}.d{grid-row:1/9;align-self:center}.top h1{align-self:end}}
+@media(min-width:820px){.top .w{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-content:center}.d{grid-row:1/12;align-self:center}.top h1{align-self:end}}
 </style>
-<header class="top"><div class="w">
-<h1>冬至点の方位盤</h1>
-<div class="nav"><button id="prev" aria-label="前の時間帯">←</button><div><b id="slot"></b><span id="sun"></span></div><button id="next" aria-label="次の時間帯">→</button></div>
-<div class="d"><svg id="dial" viewBox="-200 -200 400 400" role="img" aria-label="吉方位を重ねた方位盤"></svg></div>
-<div><div class="read"><strong id="rd"></strong><em id="rc"></em><span class="bad" id="rb"></span></div>
-<input id="bear" type="range" min="0" max="359" value="0" aria-label="見たい方角（度）"></div>
-<div class="seg" role="group" aria-label="用途"><button data-u="move" aria-pressed="false">引っ越し<small>年盤＋月盤</small></button><button data-u="trip" aria-pressed="false">旅行<small>月盤＋日盤</small></button><button data-u="day" aria-pressed="true">日帰り<small>日盤＋時盤</small></button></div><label style="display:none">用途<select id="use"><option value="day">日帰り・外出（日盤・時盤）</option><option value="trip">泊まりの旅行（月盤・日盤）</option><option value="move">引っ越し（年盤・月盤）</option></select></label>
-<div class="pick"><input id="when" type="datetime-local" aria-label="日時（日本時間）"><button id="now">今</button></div>
-</div></header>
+
 <style>
 main .w{display:grid;gap:36px 48px}
 @media(min-width:820px){main .w{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -75,13 +67,20 @@ main .w{display:grid;gap:36px 48px}
 .set select,.set input{width:100%;color:var(--ink);background:var(--bg);font-size:16px}
 </style>
 <style>
-.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;overflow-x:auto}
-.tabs button{flex:1 0 auto;border:0;border-radius:0;font-weight:700;padding:0 10px}
-section,.mapw,.top{scroll-margin-top:52px}
+.sw{position:sticky;top:0;z-index:15;background:#08262c;padding:6px 10px;box-shadow:0 2px 8px #0005;color-scheme:dark}
+.sw>div{display:grid;grid-template-columns:1fr 1fr 1fr 1.35fr;gap:4px;max-width:760px;margin:auto;background:#020d10;border:1px solid #3d666c;border-radius:12px;padding:3px}
+.sw button{border:0;border-radius:9px;min-height:44px;padding:0 4px;font-weight:700;font-size:17px;line-height:1.15;color:#cfe6e2;background:none}.sw button small{display:block;font-size:12px}.sw button[aria-selected=true]{background:#fff;color:#0e3b43;box-shadow:0 1px 4px #0008}
+.pn[hidden]{display:none}
+.stg{display:grid;gap:10px;border-top:1px solid #4f7d83;padding-top:12px}.top h1{font-size:22px}.top .set{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}.top .set label,.top .bd label{color:var(--pale);font-size:14px;gap:2px}.top .set select,.top .set input,.top .bd select,.top .bd input{background:#164a53;border-color:#4f7d83;color:#fff;padding:0 8px}.top .bd{border-color:#4f7d83;margin:8px 0 0}.top .bd .note{color:var(--pale)}.top .bd button{background:#c2330f;border-color:#c2330f}
+.bdw summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 12px;border:1px solid #4f7d83;border-radius:8px;background:#164a53;font-weight:700}.bdw summary::after{content:'開く';margin-left:auto;font-size:14px;font-weight:400;color:var(--pale)}.bdw[open] summary::after{content:'閉じる'}
+.mnav{max-width:560px;margin:0 auto 10px;padding:0 16px}.dirs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}.dirs button{padding:0 4px;font-weight:700}.dirs button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot)}.dirs .dd{grid-column:1/-1;font-weight:400}
+@media(min-width:820px){.dirs{grid-template-columns:repeat(8,minmax(0,1fr))}.top .set{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:819px){.top .w{display:flex;flex-direction:column;align-items:stretch;padding-block:10px 20px;gap:10px}@media(min-height:640px){.top .d{position:sticky;top:63px;z-index:4;background:var(--deep);margin:0 -16px;padding:0 16px 4px;border-bottom:1px solid #4f7d83}}.top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#dial{max-width:min(100%,max(40vh,320px))}.top .nav span{line-height:1.3}.top .nav span br{display:none}}
+section{scroll-margin-top:70px}
 .mapw{position:relative}.mapw .w{padding-bottom:12px;display:grid;gap:12px}
 .od{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.od label{font-size:14px;color:var(--sub);display:grid;gap:4px}.od input{width:100%;color:var(--ink);font-size:16px}
 .tap{display:flex;gap:8px;flex-wrap:wrap}.tap a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}#cand:empty{display:none}.tap button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
-#map{height:min(58vh,560px);min-height:360px;background:light-dark(#d4e6ea,#0c262b);z-index:0;isolation:isolate;font:inherit}
+#map{height:min(62vh,680px);min-height:360px;background:light-dark(#d4e6ea,#0c262b);z-index:0;isolation:isolate;font:inherit}
 .land{fill:light-dark(#fff,#1a3338);stroke:light-dark(#8fb0b3,#4a6c71);stroke-width:1}.bl{stroke:light-dark(#b9cfd0,#35565b);stroke-width:1;fill:none}
 .leaflet-tooltip.ct{background:none;border:0;box-shadow:none;color:var(--ink);font-size:13px;padding:0 0 0 2px}.leaflet-tooltip.ct::before{display:none}
 .tag{white-space:nowrap;font:700 14px/1.3 "Zen Kaku Gothic New",sans-serif;padding:3px 8px;border-radius:6px;background:#0a2e35;color:#fff;border:1.5px solid #fff;width:max-content;transform:translate(-50%,-50%)}
@@ -100,35 +99,29 @@ section,.mapw,.top{scroll-margin-top:52px}
 #fc .h3{background:#7c5a4f;color:#fff}#fc .h4{background:#c2472a;color:#fff}#fc .h5{background:#ff5a36;color:#10282c}#fc .n{background:#030c0f;color:#b7c6cb}#fc .cur{outline:3px solid var(--ink);outline-offset:-1px}
 .fch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.fch h2{flex:1 1 200px;margin:0}
 </style>
-<nav class="tabs" id="tabs"><button data-t=".top">盤</button><button data-t="#mapw">地図</button><button data-t="#route">提案</button><button data-t="#cals">年間</button><button data-t="#fcs">予報</button><button data-t="#sets">設定</button></nav>
-<style>.first{background:light-dark(#e3f0ee,#12333a)}.first .w{padding-block:16px}.first .bd{margin:0;border:0;padding:0}</style>
-<section class="first" id="first" hidden><div class="w"></div></section>
-<div class="mapw" id="mapw"><div class="w">
-<div class="od"><label>出発地<input id="from" list="pl" autocomplete="off"></label><label>目的地<input id="to" list="pl" autocomplete="off"></label></div><datalist id="pl"></datalist>
-<div class="tap"><button id="tapto" aria-pressed="true">地図をタップ＝目的地</button><button id="tapfrom" aria-pressed="false">タップ＝出発地</button><button id="gps" hidden>現在地から</button></div>
-<p class="note" style="margin:0">市区町村、住所、緯度・経度、Googleマップの共有リンクを入れられます。ホーム画面に追加してあれば、Googleマップの「共有」から直接この方位盤へ送れます（Android）。</p><div class="tap" id="cand"></div><p class="note" id="mmsg" role="status" style="margin:0;color:var(--ink)"></p></div>
-<div style="position:relative"><div id="map"></div><button id="mv" hidden aria-pressed="false">指1本で地図を動かす</button><div class="mt" id="mt"></div></div></div>
-<main><div class="w">
-<section id="route" class="wide"><h2>最適なタイミング</h2><p style="margin:0 0 10px">行き先の方角を決めて、用途に合う吉のタイミングを探します。</p><div class="seg" role="group" aria-label="用途"><button data-u="move" aria-pressed="false">引っ越し<small>年盤＋月盤</small></button><button data-u="trip" aria-pressed="false">旅行<small>月盤＋日盤</small></button><button data-u="day" aria-pressed="true">日帰り<small>日盤＋時盤</small></button></div><div class="opts" style="margin-top:12px">
-<label>移動手段<select id="mode"><option value="car">車</option><option value="train">電車</option><option value="walk">徒歩</option></select></label>
-<label>探す期間<select id="days"></select></label>
-<label>出発できる時間<select id="hours"><option value="6-22">6時〜22時</option><option value="8-18">8時〜18時</option><option value="17-24">17時〜24時</option><option value="0-24">終日</option></select></label>
-<label>経由地での滞在<select id="stay"><option value="60">1時間以上</option><option value="120">2時間以上</option><option value="600">1泊（10時間以上）</option></select></label></div>
-<div class="plans" id="plans"></div>
-<p class="note">方角は出発地と行き先を結ぶ直線で見ます。道路の曲がりは判定に入りません。経由案は、経由地に滞在した後、そこを新しい出発点として方角を取り直す「方違え」の考え方です。何時間の滞在で起点が替わるかは流派で違います。距離と所要は直線からの目安なので、出発前に経路を確認してください。「道順を見る」「案内を始める」はGoogleマップを開きます。案内は、いまいる場所から始まります。</p></section>
-<section id="cals" class="wide cal"><div class="fch"><h2 id="cyt"></h2><button id="cyp" aria-label="前の年">前年</button><button id="cyn" aria-label="次の年">翌年</button></div><div class="seg" role="group" aria-label="用途"><button data-u="move" aria-pressed="false">引っ越し<small>年盤＋月盤</small></button><button data-u="trip" aria-pressed="false">旅行<small>月盤＋日盤</small></button><button data-u="day" aria-pressed="true">日帰り<small>日盤＋時盤</small></button></div>
-<div class="opts" style="margin-top:12px"><label>方角<select id="cf"></select></label><label>表示<select id="cl"><option value="1">吉をすべて</option><option value="2">レベル2以上だけ</option><option value="3">レベル3だけ</option></select></label></div>
-<p class="lg"><span><i class="l3">3</i>3盤そろう</span><span><i class="l2">2</i>主役の2盤</span><span><i class="l1">1</i>1盤だけ</span><span><i class="we">　</i>土日</span></p>
-<table id="cy"></table><p class="note">横が月、縦が日です。数字が吉レベル、その下がいちばん良い方角。日を押すと、ほかの吉方位、時間帯、避ける方角が出ます。日帰りと旅行は、「提案」で選んだ「出発できる時間」の中で見ています。</p>
-<div id="cx" role="dialog" aria-label="選んだ日の吉方位" hidden></div></section>
-<section id="fcs" class="wide"><div class="fch"><h2 id="fct"></h2><button id="fcp">← 前の週</button><button id="fcn">次の週 →</button></div><table id="fc"></table><p class="note">数字は吉レベル、「凶1」〜「凶3」は避ける方角とその順位です。上の列は、その時間帯が始まる時刻（約）。押すと盤と地図がその時間に変わります。</p></section>
+
+
+
+
+
+
 <style>#tiers{list-style:none;margin:0;padding:0}#tiers li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px 4px;border-top:1px solid var(--line)}#tiers li:last-child{border-bottom:1px solid var(--line)}#tiers li>b{font-size:18px}#tiers .x>b{color:#fff;background:#2b3b3f;border-radius:6px;text-align:center;align-self:start}#tiers li>span{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}#tiers small{flex-basis:100%;font-size:13px;color:var(--sub)}#tiers em{font-style:normal;color:var(--sub)}#tiers .hit{outline:2px solid var(--hot);border-radius:4px;padding:0 4px}</style>
-<section id="bad"><h2>凶の順位（この時間帯）</h2><ol id="tiers"></ol><p class="note">1〜3位の方角は暗く塗り、おすすめと提案の候補から外します。4〜6位は外周の細い灰色の線だけで示します。死門は、より重い凶に隠れても分かるように、盤の上に名前と白い点線の枠を出します。枠で囲んだものが、いま針の指す方角の凶です。太陽の丸は、その時刻に太陽が見える方角で、吉凶の判定には使いません。順位は異なる占術を1本に並べた目安で、効き目の強さを測ったものではありません。</p></section>
-<section><h2>この方角を吉とする占術</h2><div class="rows" id="list"></div><p class="note">上の3つが用途の九星盤（円盤では外側の桃色の輪）で、吉レベルはこの3つで決めます。残りは冬至点からの近さ順で、同じレベルの候補を並べる時に使います。行を押すと、その輪だけを強調します。</p></section>
-<section><h2 id="soonh"></h2><div class="rows" id="soon"></div><p class="note">凶1〜3位の方角は除いています。時刻は選んだ経度の目安です。</p></section>
-<section><h2>この重なりは珍しいか</h2><div class="freq" id="freq"></div><p class="note">60年分から抜き出した時間帯のうち、凶1〜3位を除いたどこかの方角で、そのレベルになる割合です。レベルは盤の重なりの数で、「当たりやすさ」を表しません。</p></section>
+
+
+
+
 <style>.bd{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:grid;gap:10px}.bd p{margin:0;font-size:15px}.bd [hidden]{display:none}.bd .r{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.bd label{font-size:14px;color:var(--sub);display:grid;gap:4px}.bd input,.bd select{background:var(--bg);color:var(--ink);font-size:16px}.bd #bY{width:104px}.bd button{background:var(--deep);color:#fff;border-color:var(--deep)}#bMsg{font-weight:700}#bMsg:empty{display:none}</style>
-<section id="sets"><h2>設定</h2><div id="bdhome"><div class="bd" id="bd"><p><b>生年月日から本命星を決める</b><br>九星の年は立春で替わります。立春は年によって2月3日〜5日の間で動くので、その年の立春の時刻を計算して判定します。</p><div class="r"><label>年（西暦）<input id="bY" type="number" inputmode="numeric" min="1900" max="2060" placeholder="1990" autocomplete="off"></label><label>月<select id="bM"></select></label><label>日<select id="bD"></select></label><label id="bTl" hidden>生まれた時刻<input id="bT" type="time"></label><label>性別<select id="bS"><option value="m">男性</option><option value="f">女性</option></select></label><button id="bOk">決定</button></div><p id="bMsg" role="status"></p><p class="note">生年月日は保存しません。残るのは本命星と性別だけで、この端末の中にだけ置きます。</p></div></div><div class="set">
+
+<nav class="sw" aria-label="画面の切り替え"><div id="tabs" role="tablist"><button id="t-set" data-t="set" role="tab" aria-controls="p-set" aria-selected="true">設定</button><button id="t-cal" data-t="cal" role="tab" aria-controls="p-cal" aria-selected="false">吉方位</button><button id="t-map" data-t="map" role="tab" aria-controls="p-map" aria-selected="false">地図</button><button id="t-yoho" data-t="yoho" role="tab" aria-controls="p-yoho" aria-selected="false"><small>選択した方位の</small>吉予報</button></div></nav>
+<div class="pn" id="p-set" role="tabpanel" aria-labelledby="t-set"><header class="top"><div class="w">
+<h1>冬至点の方位盤</h1>
+<div class="nav"><button id="prev" aria-label="前の時間帯">←</button><div><b id="slot"></b><span id="sun"></span></div><button id="next" aria-label="次の時間帯">→</button></div>
+<div class="d"><svg id="dial" viewBox="-200 -200 400 400" role="img" aria-label="吉方位を重ねた方位盤"></svg></div>
+<div><div class="read"><strong id="rd"></strong><em id="rc"></em><span class="bad" id="rb"></span></div>
+<input id="bear" type="range" min="0" max="359" value="0" aria-label="見たい方角（度）"></div>
+<div class="seg" role="group" aria-label="用途"><button data-u="move" aria-pressed="false">引っ越し<small>年盤＋月盤</small></button><button data-u="trip" aria-pressed="false">旅行<small>月盤＋日盤</small></button><button data-u="day" aria-pressed="true">日帰り<small>日盤＋時盤</small></button></div><label style="display:none">用途<select id="use"><option value="day">日帰り・外出（日盤・時盤）</option><option value="trip">泊まりの旅行（月盤・日盤）</option><option value="move">引っ越し（年盤・月盤）</option></select></label>
+<div class="pick"><input id="when" type="datetime-local" aria-label="日時（日本時間）"><button id="now">今</button></div>
+<div class="stg" role="group" aria-label="設定"><details class="bdw" id="bdw"><summary>生年月日から本命星を決める</summary><div id="bdhome"><div class="bd" id="bd"><p>九星の年は立春で替わります。立春は年によって2月3日〜5日の間で動くので、その年の立春の時刻を計算して判定します。</p><div class="r"><label>年（西暦）<input id="bY" type="number" inputmode="numeric" min="1900" max="2060" placeholder="1990" autocomplete="off"></label><label>月<select id="bM"></select></label><label>日<select id="bD"></select></label><label id="bTl" hidden>生まれた時刻<input id="bT" type="time"></label><label>性別<select id="bS"><option value="m">男性</option><option value="f">女性</option></select></label><button id="bOk">決定</button></div><p id="bMsg" role="status"></p><p class="note">生年月日は保存しません。残るのは本命星と性別だけで、この端末の中にだけ置きます。</p></div></div></details><div class="set">
 <label>北の基準<select id="north"><option value="both">真北と磁北の両方で吉</option><option value="true">真北</option><option value="mag">磁北</option></select></label>
 <label>年の切り替え<select id="year"><option value="toji">冬至点</option><option value="risshun">立春</option></select></label>
 <label>九星の反転<select id="flip"><option value="toji">冬至点・夏至点</option><option value="kosi">最寄りの甲子（一般の暦）</option></select></label>
@@ -137,8 +130,26 @@ section,.mapw,.top{scroll-margin-top:52px}
 <label>性別（八宅で使用）<select id="sex"><option value="m">男性</option><option value="f">女性</option></select></label>
 <label>経度（東経・度）<input id="lng" type="number" step="0.01" min="122" max="154" value="139.75"></label>
 <label>偏角（西へ・度）<input id="dec" type="number" step="0.1" min="0" max="15" value="8"></label>
-</div><p class="note">割り方は占術ごとに固定です。九星は30・60度、奇門・玄空・八宅は45度、六壬は十二支の30度、歳徳神は15度。日付は真太陽時の0時で替わります。用途を変えると、吉レベルを決める盤と、凶を見る盤の両方が替わります。</p></section>
-</div></main>
+</div></div></div></header><main><div class="w"><section><h2>この方角を吉とする占術</h2><div class="rows" id="list"></div><p class="note">上の3つが用途の九星盤（円盤では外側の桃色の輪）で、吉レベルはこの3つで決めます。残りは冬至点からの近さ順で、同じレベルの候補を並べる時に使います。行を押すと、その輪だけを強調します。</p></section><section id="bad"><h2>凶の順位（この時間帯）</h2><ol id="tiers"></ol><p class="note">1〜3位の方角は暗く塗り、おすすめと提案の候補から外します。4〜6位は外周の細い灰色の線だけで示します。死門は、より重い凶に隠れても分かるように、盤の上に名前と白い点線の枠を出します。枠で囲んだものが、いま針の指す方角の凶です。太陽の丸は、その時刻に太陽が見える方角で、吉凶の判定には使いません。順位は異なる占術を1本に並べた目安で、効き目の強さを測ったものではありません。</p></section><section><h2>この重なりは珍しいか</h2><div class="freq" id="freq"></div><p class="note">60年分から抜き出した時間帯のうち、凶1〜3位を除いたどこかの方角で、そのレベルになる割合です。レベルは盤の重なりの数で、「当たりやすさ」を表しません。</p></section><section class="wide"><p class="note">割り方は占術ごとに固定です。九星は30・60度、奇門・玄空・八宅は45度、六壬は十二支の30度、歳徳神は15度。日付は真太陽時の0時で替わります。用途を変えると、吉レベルを決める盤と、凶を見る盤の両方が替わります。</p></section></div></main></div>
+<div class="pn" id="p-cal" role="tabpanel" aria-labelledby="t-cal" hidden><main><div class="w"><section id="cals" class="wide cal"><div class="fch"><h2 id="cyt"></h2><button id="cyp" aria-label="前の年">前年</button><button id="cyn" aria-label="次の年">翌年</button></div><div class="seg" role="group" aria-label="用途"><button data-u="move" aria-pressed="false">引っ越し<small>年盤＋月盤</small></button><button data-u="trip" aria-pressed="false">旅行<small>月盤＋日盤</small></button><button data-u="day" aria-pressed="true">日帰り<small>日盤＋時盤</small></button></div>
+<div class="opts" style="margin-top:12px"><label>方角<select id="cf"></select></label><label>表示<select id="cl"><option value="1">吉をすべて</option><option value="2">レベル2以上だけ</option><option value="3">レベル3だけ</option></select></label></div>
+<p class="lg"><span><i class="l3">3</i>3盤そろう</span><span><i class="l2">2</i>主役の2盤</span><span><i class="l1">1</i>1盤だけ</span><span><i class="we">　</i>土日</span></p>
+<table id="cy"></table><p class="note">横が月、縦が日です。数字が吉レベル、その下がいちばん良い方角。日を押すと、ほかの吉方位、時間帯、避ける方角が出ます。日帰りと旅行は、「吉予報」の画面で選んだ「出発できる時間」の中で見ています。</p>
+<div id="cx" role="dialog" aria-label="選んだ日の吉方位" hidden></div></section><section><h2 id="soonh"></h2><div class="rows" id="soon"></div><p class="note">凶1〜3位の方角は除いています。時刻は選んだ経度の目安です。</p></section></div></main></div>
+<div class="pn" id="p-map" role="tabpanel" aria-labelledby="t-map" hidden><div class="mapw" id="mapw"><div class="w">
+<div class="od"><label>出発地<input id="from" list="pl" autocomplete="off"></label><label>目的地<input id="to" list="pl" autocomplete="off"></label></div><datalist id="pl"></datalist>
+<div class="tap"><button id="tapto" aria-pressed="true">地図をタップ＝目的地</button><button id="tapfrom" aria-pressed="false">タップ＝出発地</button><button id="gps" hidden>現在地から</button></div>
+<div class="seg" role="group" aria-label="用途"><button data-u="move" aria-pressed="false">引っ越し<small>年盤＋月盤</small></button><button data-u="trip" aria-pressed="false">旅行<small>月盤＋日盤</small></button><button data-u="day" aria-pressed="true">日帰り<small>日盤＋時盤</small></button></div><div class="tap" id="cand"></div><p class="note" id="mmsg" role="status" style="margin:0;color:var(--ink)"></p></div>
+<div class="nav mnav"><button id="mp" aria-label="前の時間帯">←</button><div><b id="mt"></b></div><button id="mn" aria-label="次の時間帯">→</button></div>
+<div style="position:relative"><div id="map"></div><button id="mv" hidden aria-pressed="false">指1本で地図を動かす</button></div><div class="w" style="padding-top:10px"><p class="note" style="margin:0">市区町村、住所、緯度・経度、Googleマップの共有リンクを入れられます。ホーム画面に追加してあれば、Googleマップの「共有」から直接この方位盤へ送れます（Android）。</p></div></div></div>
+<div class="pn" id="p-yoho" role="tabpanel" aria-labelledby="t-yoho" hidden><main><div class="w"><section id="route" class="wide"><h2>選択した方位の吉予報</h2><p id="dirt" style="margin:0 0 10px"></p><div class="dirs" id="dirs" role="group" aria-label="方位を選ぶ"></div><div class="seg" role="group" aria-label="用途"><button data-u="move" aria-pressed="false">引っ越し<small>年盤＋月盤</small></button><button data-u="trip" aria-pressed="false">旅行<small>月盤＋日盤</small></button><button data-u="day" aria-pressed="true">日帰り<small>日盤＋時盤</small></button></div><div class="opts" style="margin-top:12px">
+<label>移動手段<select id="mode"><option value="car">車</option><option value="train">電車</option><option value="walk">徒歩</option></select></label>
+<label>探す期間<select id="days"></select></label>
+<label>出発できる時間<select id="hours"><option value="6-22">6時〜22時</option><option value="8-18">8時〜18時</option><option value="17-24">17時〜24時</option><option value="0-24">終日</option></select></label>
+<label>経由地での滞在<select id="stay"><option value="60">1時間以上</option><option value="120">2時間以上</option><option value="600">1泊（10時間以上）</option></select></label></div>
+<div class="plans" id="plans"></div>
+<p class="note">方角は出発地と行き先を結ぶ直線で見ます。道路の曲がりは判定に入りません。経由案は、経由地に滞在した後、そこを新しい出発点として方角を取り直す「方違え」の考え方です。何時間の滞在で起点が替わるかは流派で違います。距離と所要は直線からの目安なので、出発前に経路を確認してください。「道順を見る」「案内を始める」はGoogleマップを開きます。案内は、いまいる場所から始まります。</p></section><section id="fcs" class="wide"><div class="fch"><h2 id="fct"></h2><button id="fcp">← 前の週</button><button id="fcn">次の週 →</button></div><table id="fc"></table><p class="note">数字は吉レベル、「凶1」〜「凶3」は避ける方角とその順位です。上の列は、その時間帯が始まる時刻（約）。押すと、盤と地図の時間がそこに変わります。</p></section></div></main></div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="geo.js"></script>
 <script id="engine">
@@ -336,12 +347,12 @@ function soon(){$('soonh').textContent={day:'吉レベルの高い時間帯（7�
   if(best>=2)L.push({c,u,best,seg,q:sup(u,(k.a+k.b)/2)})}
  L.sort((p,q)=>q.best-p.best||q.q-p.q||p.u.a-q.u.a);const T=L.slice(0,6).sort((p,q)=>p.u.a-q.u.a);
  $('soon').innerHTML=T.map((r,i)=>{const m=mod((r.seg[0]+r.seg[1])/2,360);return`<button data-i="${i}"><i class="y">${r.best}</i><span><b>${day(r.u.a)}${hm(r.u.a)}〜${hm(r.u.b)}</b><small>${DN[Math.round(m/45)%8]}　${Math.round(mod(r.seg[0],360))}〜${Math.round(mod(r.seg[1],360))}度</small></span><small>見る</small></button>`}).join('')||'<p>レベル2以上の時間帯はありません。</p>';
- $('soon').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=T[b.dataset.i];cur=r.c;bear=Math.round(mod((r.seg[0]+r.seg[1])/2,360))%360;show();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
+ $('soon').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=T[b.dataset.i];open(r.c,(r.seg[0]+r.seg[1])/2)}}
 function soonD(){const L=[],n0=Math.floor(nowX());for(let i=0;i<(S.use==='trip'?90:365);i++)dayCell(n0+i).forEach((c,d)=>{if(c.lv>1)L.push({o:n0+i,d,...c})});
  L.sort((p,q)=>q.lv-p.lv||p.tb-q.tb||p.o-q.o);const D=[];for(const x of L){const e=D.find(y=>y.o===x.o&&y.lv===x.lv);if(e)e.ds.push(x.d);else if(D.length<6)D.push({...x,ds:[x.d]})}D.sort((p,q)=>p.o-q.o);
  $('soon').innerHTML=D.map((r,i)=>`<button data-i="${i}"><i class="y">${r.lv}</i><span><b>${day(r.o+.5)}</b><small>${r.ds.map(d=>DN[d]).join('・')}</small></span><small>見る</small></button>`).join('')||'<p>レベル2以上の日はありません。</p>';
  $('soon').onclick=e=>{const b=e.target.closest('button');if(b){const r=D[b.dataset.i];open([r.o,r.s],r.d*45)}}}
-const open=(c,b)=>{cur=c;bear=b;show();drawF();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const open=(c,b)=>{cur=c;aim(b);show();plan();drawF();tab('set')};
 // ---- 年間カレンダー ----
 let cy=ymd(Math.floor(nowX()))[0],cs=null,cf=-1,cl=1;
 const ml=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
@@ -370,8 +381,10 @@ const trip=d=>d*1.3/RATE[G.mode]/24,mins=t=>{const m=Math.max(1,Math.round(t*144
 const when=x=>day(x)+hm(x);
 // ---- 移動案 ----
 const SPAN={day:[[3,'3日以内'],[7,'7日以内'],[14,'14日以内'],[30,'30日以内']],trip:[[14,'14日以内'],[30,'30日以内'],[90,'3か月以内'],[365,'1年以内']],move:[[90,'3か月以内'],[180,'半年以内'],[365,'1年以内'],[730,'2年以内']]};
-let per=[];
-function plan(){const mv=S.use==='move',O=G.from,D=G.to,d=dist(O,D),b=brg(O,D),n0=nowX(),N=+G.span[S.use],end=n0+N,[h0,h1]=G.hours.split('-').map(h=>h/24),slots=[];
+let per=[],free=false;
+// 方位だけを選んだ時は free。目的地の方角と同じなら目的地つきで探す
+const aim=b=>{bear=Math.round(mod(b,360))%360;free=Math.abs(gap(bear,brg(G.from,G.to)))>=1};
+function plan(){const mv=S.use==='move',O=G.from,d=free?50:dist(O,G.to),b=free?bear:brg(O,G.to),D=free?{n:DN[sec8(b)]+'の方角',lat:dest(O,b,50)[0],lng:dest(O,b,50)[1]}:G.to,n0=nowX(),N=+G.span[S.use],end=n0+N,[h0,h1]=G.hours.split('-').map(h=>h/24),slots=[];
  plans=[];sel=-1;leg=0;
  if(mv)for(let o=Math.floor(n0);o<end;o++){const u=at([o,6]);slots.push({c:[o,6],u,t:o+.5,e:o+.5})}
  else for(let c=fromX(n0);;c=step(c,1)){const u=at(c);if(u.a>end)break;const o=Math.floor((u.a+u.b)/2),t=Math.max(u.a,n0,o+h0),e=Math.min(u.b,o+h1);if(e-t>=10/1440)slots.push({c,u,t,e})}
@@ -382,7 +395,7 @@ function plan(){const mv=S.use==='move',O=G.from,D=G.to,d=dist(O,D),b=brg(O,D),n
  const top=dir[0]?.q||0,best={};
  for(const s of slots){const o=Math.floor(s.t);best[o]=Math.max(best[o]??-9,score(s.u,b))}
  dir.slice(0,S.use==='day'?3:5).forEach(x=>plans.push({legs:[{from:O,to:D,b,d,q:x.q,s:x.s,t:x.s.t,e:x.s.e}]}));
- const lo=G.mode==='walk'?.8:4,lim=Math.max(d*1.5,d+(G.mode==='walk'?2:12)),W=N>30||mv?[]:GEO.places.map(p=>{const w=pt(p),d1=dist(O,w);return{w,d1,d2:dist(w,D)}}).filter(x=>x.d1>=lo&&x.d2>=lo&&x.d1+x.d2<=lim).sort((x,y)=>x.d1+x.d2-y.d1-y.d2).slice(0,70),via=[];
+ const lo=G.mode==='walk'?.8:4,lim=Math.max(d*1.5,d+(G.mode==='walk'?2:12)),W=N>30||mv||free?[]:GEO.places.map(p=>{const w=pt(p),d1=dist(O,w);return{w,d1,d2:dist(w,D)}}).filter(x=>x.d1>=lo&&x.d2>=lo&&x.d1+x.d2<=lim).sort((x,y)=>x.d1+x.d2-y.d1-y.d2).slice(0,70),via=[];
  for(const{w,d1,d2}of W){const b1=brg(O,w),b2=brg(w,D);let k=null;
   slots.forEach((s,i)=>{const need=Math.max(2,Math.max(0,best[Math.floor(s.t)])+1),q1=score(s.u,b1);if(q1<need)return;const ready=s.t+trip(d1)+G.stay/1440,late=ready+(G.stay==='600'?.6:.3);
    for(let j=i;j<slots.length&&slots[j].t<late;j++){const z=slots[j],t=Math.max(z.t,ready);if(z.e-t<10/1440)continue;const q2=score(z.u,b2);if(q2<need)continue;
@@ -392,13 +405,17 @@ function plan(){const mv=S.use==='move',O=G.from,D=G.to,d=dist(O,D),b=brg(O,D),n
 const gnav=l=>'https://www.google.com/maps/dir/?'+new URLSearchParams({api:1,destination:l.to.lat+','+l.to.lng,travelmode:{car:'driving',walk:'walking'}[G.mode],dir_action:'navigate'});
 const gmap=l=>'https://www.google.com/maps/dir/?'+new URLSearchParams({api:1,origin:l.from.lat+','+l.from.lng,destination:l.to.lat+','+l.to.lng,travelmode:{car:'driving',train:'transit',walk:'walking'}[G.mode]});
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-function listPlans(d,b,top,nv){const mv=S.use==='move',ln=l=>mv?`<b>${day(l.t)}</b> に引っ越す`:`${when(l.t)}〜${hm(l.e)} に出発`,meta=l=>{const X=badsAt(l.s.u,l.b);return`${chips(l.s.u,l.b)}<br>ほかの占術は${l.s.u.B.length-3}つ中${sup(l.s.u,l.b)}つが吉<br>${dn(l.b)}・約${km(l.d*1.3)}km・${mins(trip(l.d))}${X.length?`<br>注意：${[...new Set(X.map(q=>`${q.n}（${q.r}位）`))].join('、')}`:l.s.u.X[bi(l.b)]?`<br>主役の盤に凶なし（${KS()[2]}盤の凶は参考）`:'<br>凶なし'}`};
- $('plans').innerHTML=`<p>${esc(G.from.n)}から見た${esc(G.to.n)}は <b>${dn(b)}</b>、直線で${km(d)}km。</p>${mv?`<p class="per">${per.length?`年盤と月盤がそろう期間（レベル2以上）：<b>${per.slice(0,8).map(([a,z])=>a===z?day(a+.5):`${day(a+.5)}〜${day(z+.5)}`).join('、')}</b>`:'この方角で年盤と月盤がそろう期間は、探した範囲にはありません。'}</p>`:''}`+(plans.length?plans.map((p,i)=>`<article class="${i===sel?'on':''}"><h3>${p.legs[1]?`${esc(p.legs[0].to.n)}を経由・どちらもレベル${Math.min(p.legs[0].q,p.legs[1].q)}以上`:`${mv?'':'直行・'}吉レベル${p.legs[0].q}`}</h3>${p.legs[1]?`<ol>${p.legs.map(l=>`<li>${ln(l)}、${esc(l.to.n)}へ（レベル${l.q}）<br><small>${meta(l)}</small></li>`).join('')}</ol><p><small>この日の直行は${p.dd<0?'凶3位以内の方角だけ':p.dd?`レベル${p.dd}まで`:'吉なし'}</small></p>`:`<p>${ln(p.legs[0])}<br><small>${meta(p.legs[0])}</small></p>`}<div class="go">${p.legs.map((l,j)=>`<button data-i="${i}" data-j="${j}">${p.legs[1]?`${j+1}区間目を`:''}地図で見る</button>`).join('')}${p.legs.map((l,j)=>`<a href="${gmap(l).replace(/&/g,'&amp;')}" target="_blank" rel="noopener">${p.legs[1]?`${j+1}区間目の`:''}道順を見る</a>${G.mode==='train'?'':`<a class="nav1" href="${gnav(l).replace(/&/g,'&amp;')}" target="_blank" rel="noopener">${p.legs[1]?`${j+1}区間目の`:''}案内を始める</a>`}`).join('')}</div></article>`).join(''):'<p>この期間と時間帯には、勧められる時間がありません（吉がないか、凶3位以内の方角です）。期間か時間を広げてください。</p>')
- +(nv||mv||top>2?'':+G.span[S.use]>30?'<p class="note">経由案は、探す期間を30日以内にすると出ます。</p>':'<p class="note">直行よりレベルが上がる経由地（両区間ともレベル2以上）は、この条件では見つかりませんでした。</p>')}
+function listPlans(d,b,top,nv){const mv=S.use==='move',ln=l=>mv?`<b>${day(l.t)}</b> に引っ越す`:`${when(l.t)}〜${hm(l.e)} に出発`,meta=l=>{const X=badsAt(l.s.u,l.b);return`${chips(l.s.u,l.b)}<br>ほかの占術は${l.s.u.B.length-3}つ中${sup(l.s.u,l.b)}つが吉<br>${dn(l.b)}${free?'':`・約${km(l.d*1.3)}km・${mins(trip(l.d))}`}${X.length?`<br>注意：${[...new Set(X.map(q=>`${q.n}（${q.r}位）`))].join('、')}`:l.s.u.X[bi(l.b)]?`<br>主役の盤に凶なし（${KS()[2]}盤の凶は参考）`:'<br>凶なし'}`};
+ $('plans').innerHTML=`${mv?`<p class="per">${per.length?`年盤と月盤がそろう期間（レベル2以上）：<b>${per.slice(0,8).map(([a,z])=>a===z?day(a+.5):`${day(a+.5)}〜${day(z+.5)}`).join('、')}</b>`:'この方角で年盤と月盤がそろう期間は、探した範囲にはありません。'}</p>`:''}`+(plans.length?plans.map((p,i)=>`<article class="${i===sel?'on':''}"><h3>${p.legs[1]?`${esc(p.legs[0].to.n)}を経由・どちらもレベル${Math.min(p.legs[0].q,p.legs[1].q)}以上`:`${mv?'':'直行・'}吉レベル${p.legs[0].q}`}</h3>${p.legs[1]?`<ol>${p.legs.map(l=>`<li>${ln(l)}、${esc(l.to.n)}へ（レベル${l.q}）<br><small>${meta(l)}</small></li>`).join('')}</ol><p><small>この日の直行は${p.dd<0?'凶3位以内の方角だけ':p.dd?`レベル${p.dd}まで`:'吉なし'}</small></p>`:`<p>${ln(p.legs[0])}<br><small>${meta(p.legs[0])}</small></p>`}<div class="go">${p.legs.map((l,j)=>`<button data-i="${i}" data-j="${j}">${p.legs[1]?`${j+1}区間目を`:''}地図で見る</button>`).join('')}${free?'':p.legs.map((l,j)=>`<a href="${gmap(l).replace(/&/g,'&amp;')}" target="_blank" rel="noopener">${p.legs[1]?`${j+1}区間目の`:''}道順を見る</a>${G.mode==='train'?'':`<a class="nav1" href="${gnav(l).replace(/&/g,'&amp;')}" target="_blank" rel="noopener">${p.legs[1]?`${j+1}区間目の`:''}案内を始める</a>`}`).join('')}</div></article>`).join(''):'<p>この期間と時間帯には、勧められる時間がありません（吉がないか、凶3位以内の方角です）。期間か時間を広げてください。</p>')
+ +(nv||mv||free||top>2?'':+G.span[S.use]>30?'<p class="note">経由案は、探す期間を30日以内にすると出ます。</p>':'<p class="note">直行よりレベルが上がる経由地（両区間ともレベル2以上）は、この条件では見つかりませんでした。</p>')}
+// ---- 方位の選択 ----
+function dirs(){const t=brg(G.from,G.to);$('dirt').innerHTML=`${esc(G.from.n)}から <b>${DN[sec8(bear)]} ${bear}度</b>${free?'':`（${esc(G.to.n)}・直線で${km(dist(G.from,G.to))}km）`}`;
+ $('dirs').innerHTML=DN.map((d,i)=>`<button data-b="${i*45}" aria-pressed="${sec8(bear)===i}">${d}</button>`).join('')+(free?`<button class="dd" data-b="to">目的地（${esc(G.to.n)}・${dn(t)}）に合わせる</button>`:`<button class="dd" data-b="map">目的地を地図で変える</button>`)}
+$('dirs').onclick=e=>{const b=e.target.closest('button')?.dataset.b;if(!b)return;if(b==='map')return tab('map');aim(b==='to'?brg(G.from,G.to):+b);$('bear').value=bear;dial();read();drawF();fcast();plan();const q=b==='to'?'.dd':`[data-b="${b}"]`;$('dirs').querySelector(q)?.focus()};
 // ---- 予報 ----
 function fcast(){const base=Math.floor(nowX())+week*7;let h='<tr><th></th>';for(let s=0;s<12;s++)h+=`<th>${Math.round(mod((span([base,s])[0]-base)*24,24))%24}</th>`;h+='</tr>';
  for(let i=0;i<7;i++){const[,m,d,w]=ymd(base+i);h+=`<tr><th scope="row">${m}/${d}${WD[w]}</th>`;for(let s=0;s<12;s++){const u=at([base+i,s]),q=score(u,bear),n=q<0;h+=`<td><button data-o="${base+i}" data-s="${s}" class="${n?'n':q?'l'+q:''}${cur[0]===base+i&&cur[1]===s?' cur':''}" aria-label="${day(base+i)}${hm(u.a)}から ${n?'凶'+-q+'位':'吉レベル'+q}">${n?'凶'+-q:q||'・'}</button></td>`}h+='</tr>'}
- $('fc').innerHTML=h;$('fct').textContent=`${DN[sec8(bear)]} ${bear}度の予報`;$('fcp').disabled=week<=0;$('fcs').hidden=S.use==='move'}
+ $('fc').innerHTML=h;$('fct').textContent=`${DN[sec8(bear)]} ${bear}度・時間帯ごとの吉レベル`;dirs();$('fcp').disabled=week<=0;$('fcs').hidden=S.use==='move'}
 // ---- 地図 ----
 function initMap(){if(!window.L){$('mmsg').textContent='地図の部品を読み込めませんでした。通信を確認して開き直してください。';return}
  const touch1=matchMedia('(pointer:coarse)').matches;
@@ -414,9 +431,9 @@ function initMap(){if(!window.L){$('mmsg').textContent='地図の部品を読み
  over=L.layerGroup().addTo(map);fit();
  if(touch1){const b=$('mv');b.hidden=false;b.onclick=()=>{const on=!map.dragging.enabled();map.dragging[on?'enable':'disable']();b.setAttribute('aria-pressed',on);b.textContent=on?'地図の移動を終える':'指1本で地図を動かす'}}}
 const focus=()=>{const l=plans[sel]?.legs[leg];return l||{from:G.from,to:G.to,b:brg(G.from,G.to),d:dist(G.from,G.to)}};
-function fit(){if(!map)return;const P=plans[sel]?plans[sel].legs.flatMap(l=>[l.from,l.to]):[G.from,G.to];map.fitBounds(L.latLngBounds(P.map(p=>[p.lat,p.lng])).pad(.35),{maxZoom:13,animate:false})}
+function fit(){if(!map||scr!=='map')return;const P=plans[sel]?plans[sel].legs.flatMap(l=>[l.from,l.to]):[G.from,G.to];map.fitBounds(L.latLngBounds(P.map(p=>[p.lat,p.lng])).pad(.35),{maxZoom:13,animate:false})}
 const line=(a,b)=>{const t=brg(a,b),d=dist(a,b);if(d<1)return[[a.lat,a.lng],[b.lat,b.lng]];return Array.from({length:25},(_,i)=>i===24?[b.lat,b.lng]:dest(a,brg(a,b),d*i/24))};
-function draw(){if(!v)return;$('mt').textContent=`${day(v.a)}${hm(v.a)}〜${hm(v.b)}`;if(!map)return;over.clearLayers();const f=focus(),O=f.from,R=Math.max(3,f.d*1.2),opt=(c,o)=>({stroke:false,fillColor:c,fillOpacity:o,interactive:false});
+function draw(){if(!v)return;$('mt').textContent=`${day(v.a)}${hm(v.a)}〜${hm(v.b)}`;if(!map||scr!=='map')return;over.clearLayers();const f=focus(),O=f.from,R=Math.max(3,f.d*1.2),opt=(c,o)=>({stroke:false,fillColor:c,fillOpacity:o,interactive:false});
  const fan=(a,b)=>{const p=[[O.lat,O.lng]];for(let t=a;t<b;t+=2)p.push(dest(O,t,R));p.push(dest(O,b,R));return p},spot=b=>{const z=map.getSize();for(let f=.6;f>.12;f-=.06){const q=map.latLngToContainerPoint(dest(O,b,R*f));if(q.x>70&&q.x<z.x-70&&q.y>52&&q.y<z.y-34)return dest(O,b,R*f)}return dest(O,b,R*.5)},tag=(t,b,c)=>L.marker(spot(b),{interactive:false,icon:L.divIcon({className:'',html:`<div class="tag ${c}">${t}</div>`,iconSize:[0,0]})}).addTo(over);
  const bd=badArc(v),k=topArc(v);
  for(const[a,b,t]of runs(j=>okT(v,j)))if(t)L.polygon(fan(a,b),opt('#ff5a36',[0,.14,.34,.58][t])).addTo(over);
@@ -424,11 +441,12 @@ function draw(){if(!v)return;$('mt').textContent=`${day(v.a)}${hm(v.a)}〜${hm(v
  const legs=plans[sel]?plans[sel].legs:[f];legs.forEach((l,j)=>{const act=!plans[sel]||j===leg;L.polyline(line(l.from,l.to),{color:'#fff',weight:act?8:5,opacity:.9,interactive:false}).addTo(over);L.polyline(line(l.from,l.to),{color:'#0e3b43',weight:act?4:2.5,dashArray:act?null:'6 6',interactive:false}).addTo(over)});
  const pin=(p,t)=>(t=t.length>14?t.slice(0,13)+'…':t,L.marker([p.lat,p.lng],{interactive:false,icon:L.divIcon({className:'',html:`<div class="tag" style="transform:translate(-50%,-135%)">${esc(t)}</div>`,iconSize:[0,0]})}).addTo(over)&&L.circleMarker([p.lat,p.lng],{radius:7,color:'#fff',weight:3,fillColor:'#0e3b43',fillOpacity:1,interactive:false}).addTo(over));
  const sm=v.R.find(q=>q.n==='死門'),same=sm&&bd&&bd.n!=='死門'&&Math.abs(gap(sm.g[0]*45,(bd.a+bd.b)/2))<40;if(bd)tag(`凶${bd.w}位・${bd.n}${same?'＋死門':''}`,(bd.a+bd.b)/2,'n');if(sm&&!same&&bd?.n!=='死門')tag('凶2位・死門',sm.g[0]*45,'n');if(k)tag(`吉・レベル${k.t}`,(k.a+k.b)/2,'y');
- pin(legs[0].from,'出発');if(legs[1])pin(legs[0].to,'経由 '+legs[0].to.n);pin(legs.at(-1).to,G.to.n)}
+ pin(legs[0].from,'出発');if(legs[1])pin(legs[0].to,'経由 '+legs[0].to.n);pin(legs.at(-1).to,legs.at(-1).to.n);
+ if(free&&!plans[sel])L.polyline([[O.lat,O.lng],dest(O,bear,R)],{color:'#ff5a36',weight:3,dashArray:'2 7',interactive:false}).addTo(over)}
 const saveG=()=>{try{localStorage.setItem('houi-pub-map',JSON.stringify(G))}catch{}};
 function setPt(w,p){G[w]=p;saveG();syncG();$('mmsg').textContent=`${w==='to'?'目的地':'出発地'}を${p.n}にしました。`;
  if(w==='from'){$('lng').value=S.lng=String(p.lng.toFixed(2));wipe();save();cur=fromX(v.x);later()}
- plan();bear=Math.round(brg(G.from,G.to))%360;show();drawF();fit()}
+ free=false;plan();bear=Math.round(brg(G.from,G.to))%360;show();drawF();fit()}
 const syncG=()=>{$('days').innerHTML=SPAN[S.use].map(([n,t])=>`<option value="${n}">${t}</option>`).join('');$('days').value=G.span[S.use];$('hours').parentNode.hidden=S.use==='move';$('stay').parentNode.hidden=S.use!=='day'&&+G.span[S.use]>30||S.use==='move';document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===S.use));for(const k of['mode','hours','stay'])$(k).value=G[k];$('from').value=G.from.n;$('to').value=G.to.n};
 const find=(q,loose)=>{q=q.trim().replace(/\s+/g,' ');if(!q)return null;const A=GEO.places;return A.find(p=>pname(p)===q)||A.find(p=>p[1]===q)||(loose?A.find(p=>p[1].startsWith(q))||A.find(p=>pname(p).includes(q)):null)};
 const jget=async(u,ms=8000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}};
@@ -458,9 +476,13 @@ document.querySelectorAll('.seg').forEach(g=>g.onclick=e=>{const b=e.target.clos
 $('cy').onclick=e=>{const b=e.target.closest('button');if(b){pickDay(+b.dataset.o);const q=b.getBoundingClientRect().bottom-$('cx').getBoundingClientRect().top+12;if(q>0)scrollBy({top:q})}};
 $('cf').innerHTML='<option value="-1">すべて</option>'+DN.map((d,i)=>`<option value="${i}">${d}だけ</option>`).join('');$('cf').onchange=e=>{cf=+e.target.value;cal()};$('cl').onchange=e=>{cl=+e.target.value;cal()};
 const setY=d=>{const y=cy+d;if(y>=1998&&y<=2059){cy=y;cs=null;cal()}};$('cyp').onclick=()=>setY(-1);$('cyn').onclick=()=>setY(1);
-const jump=q=>document.querySelector(q).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)jump(b.dataset.t)};
-$('plans').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.i;leg=+b.dataset.j;const l=plans[sel].legs[leg];cur=l.s.c;bear=Math.round(l.b)%360;document.querySelectorAll('#plans article').forEach((a,i)=>a.classList.toggle('on',i===sel));show();drawF();fit();jump('#mapw')};
+let scr='set',mapOn=0;
+function tab(t,top=1){if(!$('p-'+t))t='set';scr=t;for(const b of $('tabs').children){const on=b.dataset.t===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('p-'+b.dataset.t).hidden=!on}if(top)scrollTo(0,0);
+ if(t==='map'){if(!mapOn){mapOn=1;initMap()}else if(map){map.invalidateSize({animate:false});fit()}draw()}}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
+$('tabs').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const B=[...$('tabs').children],n=B[mod(B.findIndex(b=>b.dataset.t===scr)+d,B.length)];tab(n.dataset.t);n.focus()}};
+$('mp').onclick=()=>go(step(cur,-1));$('mn').onclick=()=>go(step(cur,1));
+$('plans').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.i;leg=+b.dataset.j;const l=plans[sel].legs[leg];cur=l.s.c;bear=Math.round(l.b)%360;document.querySelectorAll('#plans article').forEach((a,i)=>a.classList.toggle('on',i===sel));show();drawF();tab('map')};
 $('fcp').onclick=()=>{week=Math.max(0,week-1);fcast()};$('fcn').onclick=()=>{week++;fcast()};
 $('fc').onclick=e=>{const b=e.target.closest('button');if(b)go([+b.dataset.o,+b.dataset.s])};
 $('pl').innerHTML=GEO.places.map(p=>`<option value="${esc(pname(p))}">`).join('');
@@ -473,10 +495,9 @@ $('bOk').onclick=()=>{const y=+$('bY').value,t=$('bT').value.match(/(\d+):(\d+)/
  if(b.need){$('bTl').hidden=false;$('bMsg').textContent=`${rtxt(b.R)}です。この日は時刻で年が分かれるので、生まれた時刻を入れて、もう一度「決定」を押してください。`;return}
  S.star=String(b.star);S.sex=$('bS').value;$('star').value=S.star;$('sex').value=S.sex;wipe();save();show();later();
  $('bMsg').textContent=`${SN[b.star-1]}です（${b.y}年生まれの扱い。${rtxt(b.R)}）。${b.edge?'立春の時刻とほぼ同じなので、暦の時刻でも確かめてください。':''}`;done&&done()};
-// 初回だけ、生年月日の欄を上に出す
+// 初回だけ、生年月日の欄を開いておく
 let seen=null;try{seen=localStorage.getItem('houi-pub')}catch{}
-if(!seen){$('first').firstElementChild.append($('bd'));$('first').hidden=false}
-let done=()=>{if($('first').hidden)return;setTimeout(()=>{$('bdhome').append($('bd'));$('first').hidden=true},4000)};
+if(!seen)$('bdw').open=true;let done=null;
 let F=null;
 function freq(){const H=Array(9).fill(0);let n=0;let R=1;const rnd=()=>(R=R*48271%2147483647)/2147483647;for(let i=0;i<4000;i++){const o=ord(2000,1,1)+Math.floor(rnd()*21915),s=Math.floor(rnd()*12),x=o+(s?s/12:1/48),B=boards(o,s,x,S),[a,b,c]=lucky(BAN[S.use].map(k=>B.find(r=>r.k==='九星'+k)),S),T=a.map((p,i)=>level(p,b[i],c[i])),W=worst(bads(o,s,x,S),S);let m=0;for(let j=0;j<NB;j++)if(T[j]>m&&!(W[j]>0&&W[j]<4))m=T[j];H[m]++;n++}
  F=[1,2,3].map(k=>[k,H.slice(k).reduce((a,b)=>a+b)/n*100]);drawF()}
@@ -486,7 +507,7 @@ const save=()=>{try{localStorage.setItem('houi-pub',JSON.stringify(S))}catch{}};
 const go=c=>{if(inRange(c[0])){cur=c;show();drawF()}};
 $('prev').onclick=()=>go(step(cur,-1));$('next').onclick=()=>go(step(cur,1));$('now').onclick=()=>go(fromX(nowX()));
 $('when').onchange=e=>{const m=e.target.value.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/);if(m)go(fromX(ord(+m[1],+m[2],+m[3])+(+m[4]+m[5]/60)/24))};
-let tf=0;const turn=b=>{bear=b;$('bear').value=b;dial();read();drawF();clearTimeout(tf);tf=setTimeout(fcast,120)};
+let tf=0;const turn=b=>{aim(b);$('bear').value=b;dial();read();drawF();clearTimeout(tf);tf=setTimeout(()=>{fcast();plan();draw()},160)};
 $('bear').oninput=e=>turn(+e.target.value);
 const touch=e=>{const r=$('dial').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;turn(Math.round(mod(Math.atan2(x,-y)/RAD,360))%360)};
 let dp=null;$('dial').onpointerdown=e=>{if(e.pointerType==='mouse'){touch(e);$('dial').setPointerCapture(e.pointerId)}else dp={x:e.clientX,y:e.clientY,m:0}};
@@ -496,10 +517,10 @@ $('list').onclick=e=>{const b=e.target.closest('button');if(b){const n=b.dataset
 KEYS.forEach(k=>$(k).onchange=e=>{const el=e.target;if(el.type==='number'&&(el.value===''||!el.checkValidity())){el.value=S[k];return}const x=v.x;S[k]=el.value;wipe();save();if(k==='lng')cur=fromX(x);if(k==='use'){hi=null;cs=null;syncG()}show();later()});
 const start=d=>{try{Object.assign(S,JSON.parse(localStorage.getItem('houi-pub')||'{}'))}catch{}
  if(d?.S){Object.assign(S,d.S);bear=d.bear;hi=d.hi}KEYS.forEach(k=>$(k).value=S[k]);$('bS').value=S.sex;try{Object.assign(G,JSON.parse(localStorage.getItem('houi-pub-map')||'{}'))}catch{}if(d?.G)Object.assign(G,d.G);G.span={day:'7',trip:'90',move:'365',...G.span};syncG();cur=d?.cur||fromX(nowX());
- if(!d?.S){const k=topArc(at(cur));if(k)bear=Math.round(mod((k.a+k.b)/2,360))%360}initMap();show();later();
+ if(!d?.S)bear=Math.round(brg(G.from,G.to))%360;aim(bear);show();later();tab(d?.scr||'set',0);
  // Googleマップの「共有」から開いた時は、その場所を目的地にする
- const q=new URLSearchParams(location.search),sh=['title','text','url'].map(k=>q.get(k)).filter(Boolean).join('\n');if(sh){history.replaceState(null,'',location.pathname);take('to',sh);jump('#mapw')}};
-window.claude?.hot?.snapshot?.(()=>({S:{...S},G:{...G},cur,bear,hi}));
+ const q=new URLSearchParams(location.search),sh=['title','text','url'].map(k=>q.get(k)).filter(Boolean).join('\n');if(sh){history.replaceState(null,'',location.pathname);tab('map');take('to',sh)}};
+window.claude?.hot?.snapshot?.(()=>({S:{...S},G:{...G},cur,bear,hi,scr}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script></body></html>
