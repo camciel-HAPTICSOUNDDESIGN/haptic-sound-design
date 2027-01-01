@@ -149,11 +149,24 @@
       heroP.innerHTML = '<span class="hsd-type__ghost" aria-hidden="true"></span><span class="hsd-type__live" aria-hidden="true"><span class="hsd-type__txt"></span><span class="hsd-caret"></span></span>';
       $('.hsd-type__ghost', heroP).textContent = full;
       var txt = $('.hsd-type__txt', heroP), caret = $('.hsd-caret', heroP), chars = Array.from(full), n = 0;
-      setTimeout(function tick() {
+      function tick() {
         n++; txt.textContent = chars.slice(0, n).join('');
-        if (n < chars.length) { var c = chars[n - 1]; setTimeout(tick, /[、。，．]/.test(c) ? 260 : 55); }
+        if (n < chars.length) { var c = chars[n - 1]; setTimeout(tick, /[、。，．]/.test(c) ? 140 : 30); }
         else caret.classList.add('is-done');
-      }, 1300);
+      }
+      var started = false, t0 = Date.now();
+      function start() {
+        if (started) return; started = true;
+        /* ページを開いた直後なら、見出しが出終わるのを少し待つ */
+        var wait = Math.max(0, 900 - (Date.now() - t0));
+        setTimeout(tick, wait);
+      }
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (es) {
+          es.forEach(function (e) { if (e.isIntersecting) { io.disconnect(); start(); } });
+        }, { threshold: 0.2 });
+        io.observe(heroP);
+      } else { start(); }
     }
   }
 
