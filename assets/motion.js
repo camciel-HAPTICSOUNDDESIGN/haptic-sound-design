@@ -154,7 +154,7 @@
     ['#design > h2 + p', '#listen h2 + p'].forEach(function (sel) { var p = $(sel); if (p && !p.children.length) typeTargets.push(p); });
     typeTargets.forEach(function (p) { typeIn(p); });
   }
-  function typeIn(el) {
+  function typeIn(el, extra) {
     var full = el.textContent.trim();
     el.setAttribute('aria-label', full);
     el.classList.add('hsd-type');
@@ -169,7 +169,7 @@
     function start() {
       if (started) return; started = true;
       /* ページを開いた直後なら、見出しが出終わるのを少し待つ。スクロールで出てきたときも、見出しのあとに始める */
-      var wait = Math.max(450, 900 - (Date.now() - t0));
+      var wait = Math.max(450, 900 - (Date.now() - t0)) + (extra || 0);
       setTimeout(tick, wait);
     }
     if ('IntersectionObserver' in window) {
@@ -189,12 +189,14 @@
     var tl = G.timeline({ scrollTrigger: { trigger: art, start: 'top 80%' } });
     if (frame) tl.fromTo(frame, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.2, ease: 'power2.out' });
     if (!box) return;
+    var queue = 0;  /* 段落が2つ以上あるときは、前の段落を打ち終えてから次を打つ */
     Array.prototype.forEach.call(box.children, function (el) {
       if (el.tagName === 'H3') {
         splitLines(el);
         tl.from($$('.hsd-line>span', el), { yPercent: 110, duration: 1, ease: 'power4.out', stagger: .08 }, '-=.7');
       } else if (el.tagName === 'P' && !el.children.length && el.textContent.trim().length > 20) {
-        typeIn(el);
+        typeIn(el, queue);
+        queue += Array.from(el.textContent.trim()).length * 34 + 200;
       } else if (el.tagName === 'UL') {
         tl.from(el.children, { opacity: 0, y: 12, duration: .6, ease: 'power2.out', stagger: .06 }, '-=.4');
       } else {
