@@ -75,7 +75,7 @@ main .w{display:grid;gap:36px 48px}
 .pn[hidden]{display:none}
 .stg{display:grid;gap:10px;border-top:1px solid #4f7d83;padding-top:12px}.top h1{font-size:22px}.top .set{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}.top .set label,.top .bd label{color:var(--pale);font-size:14px;gap:2px}.top .set select,.top .set input,.top .bd select,.top .bd input{background:#164a53;border-color:#4f7d83;color:#fff;padding:0 8px}.top .bd{border-color:#4f7d83;margin:8px 0 0}.top .bd .note{color:var(--pale)}.top .bd button{background:#c2330f;border-color:#c2330f}
 .bdw summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 12px;border:1px solid #4f7d83;border-radius:8px;background:#164a53;font-weight:700}.bdw summary::after{content:'開く';margin-left:auto;font-size:14px;font-weight:400;color:var(--pale)}.bdw[open] summary::after{content:'閉じる'}
-.mapw .tap:not(#cand){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mapw .tap:not(#cand) button{padding:0 2px;font-size:15px}.mfoot{padding-top:10px}
+.mapw .tap:not(#cand){display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px}.mapw .tap:not(#cand) button{padding:0 2px;font-size:14.5px;white-space:nowrap;letter-spacing:-.02em}#from,#to{padding-right:6px;text-overflow:ellipsis}#from::-webkit-calendar-picker-indicator,#to::-webkit-calendar-picker-indicator{display:none!important}.mfoot{padding-top:10px}
 @media(max-width:819px){.mapw>.w:first-child{padding-block:12px 8px;gap:8px}}
 @media(min-width:820px){.mapw{display:grid;grid-template-columns:360px minmax(0,1fr);grid-template-rows:auto auto 1fr}.mapw>*{grid-column:1}.mapw>.w{width:100%;margin:0}.mapw>div:has(>#map){grid-column:2;grid-row:1/4}#map{height:calc(100dvh - 66px)!important;max-height:1000px}.mapw .mnav{width:100%;margin:0 0 6px;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px}.mapw .mnav b{font-size:17px}.mapw .mnav button{padding:0}.mapw .tap:not(#cand) button{font-size:14px;white-space:nowrap}}
 .mnav{max-width:560px;margin:0 auto 10px;padding:0 16px}.dirs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}.dirs button{padding:0 4px;font-weight:700}.dirs button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot)}.dirs .dd{grid-column:1/-1;font-weight:400}
@@ -87,7 +87,7 @@ section{scroll-margin-top:70px}
 .tap{display:flex;gap:8px;flex-wrap:wrap}.tap a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}#cand:empty{display:none}.tap button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
 #map{height:min(66vh,100vw);min-height:300px;background:light-dark(#d4e6ea,#27505a);z-index:0;isolation:isolate;font:inherit}
 .land{fill:light-dark(#fff,#5f7f83);stroke:light-dark(#8fb0b3,#a9c3c6);stroke-width:1}.bl{stroke:light-dark(#b9cfd0,#86a3a7);stroke-width:1;fill:none}
-.leaflet-tooltip.ct{background:none;border:0;box-shadow:none;color:var(--ink);font-size:13px;padding:0 0 0 2px}.leaflet-tooltip.ct::before{display:none}
+.leaflet-tooltip.ct{background:none;border:0;box-shadow:none;color:var(--ink);font-size:13px;line-height:18px;padding:0;margin:0!important;text-shadow:0 0 2px var(--bg),0 0 2px var(--bg),0 0 3px var(--bg),0 0 4px var(--bg)}.leaflet-tooltip.ct::before{display:none}
 .tag{white-space:nowrap;font:700 14px/1.3 "Zen Kaku Gothic New",sans-serif;padding:3px 8px;border-radius:6px;background:#0a2e35;color:#fff;border:1.5px solid #fff;width:max-content;transform:translate(-50%,-50%)}
 .tag.y{color:#ff8f6e;border-color:#ff8f6e}.tag.n{color:#b7c6cb;border-color:#b7c6cb}
 #map .leaflet-control-attribution{font-size:11px}
@@ -147,7 +147,7 @@ section{scroll-margin-top:70px}
 <div class="tap"><button id="tapto" aria-pressed="true">目的地をタップ</button><button id="tapfrom" aria-pressed="false">出発地をタップ</button><button id="gps" hidden>現在地から</button></div>
 <div class="seg" role="group" aria-label="用途"><button data-u="move" aria-pressed="false">引っ越し<small>年盤＋月盤</small></button><button data-u="trip" aria-pressed="false">旅行<small>月盤＋日盤</small></button><button data-u="day" aria-pressed="true">日帰り<small>日盤＋時盤</small></button></div><div class="tap" id="cand"></div><p class="note" id="mmsg" role="status" style="margin:0;color:var(--ink)"></p></div>
 <div class="nav mnav"><button id="mp" aria-label="前の時間帯">←</button><div><b id="mt"></b></div><button id="mn" aria-label="次の時間帯">→</button></div>
-<div style="position:relative"><div id="map"></div><button id="mc" hidden>出発地を中央に戻す</button></div><div class="w mfoot"><button id="mv" hidden aria-pressed="false">指1本で地図を動かす</button><p class="note" style="margin:0">市区町村、住所、緯度・経度、Googleマップの共有リンクを入れられます。ホーム画面に追加してあれば、Googleマップの「共有」から直接この方位盤へ送れます（Android）。</p></div></div></div>
+<div style="position:relative"><div id="map"></div><button id="mc" hidden>出発地を中央に戻す</button></div><div class="w mfoot"><p class="note" id="attr" style="margin:0;font-size:12px">海岸線・県境：国土地理院「地球地図日本」を加工</p><button id="mv" hidden aria-pressed="false">指1本で地図を動かす</button><p class="note" style="margin:0">市区町村、住所、緯度・経度、Googleマップの共有リンクを入れられます。ホーム画面に追加してあれば、Googleマップの「共有」から直接この方位盤へ送れます（Android）。</p></div></div></div>
 <div class="pn" id="p-yoho" role="tabpanel" aria-labelledby="t-yoho" hidden><main><div class="w"><section id="route" class="wide"><h2>選択した方位の吉予報</h2><p id="dirt" style="margin:0 0 10px"></p><div class="dirs" id="dirs" role="group" aria-label="方位を選ぶ"></div><div class="seg" role="group" aria-label="用途"><button data-u="move" aria-pressed="false">引っ越し<small>年盤＋月盤</small></button><button data-u="trip" aria-pressed="false">旅行<small>月盤＋日盤</small></button><button data-u="day" aria-pressed="true">日帰り<small>日盤＋時盤</small></button></div><div class="opts" style="margin-top:12px">
 <label>移動手段<select id="mode"><option value="car">車</option><option value="train">電車</option><option value="walk">徒歩</option></select></label>
 <label>探す期間<select id="days"></select></label>
@@ -326,9 +326,9 @@ let v;
 function dial(){let h='';const n=v.B.length,w=12;
  v.M.forEach((m,i)=>{const r=146-i*w,dim=hi&&hi!==v.B[i].n;h+=`<circle r="${r-w/2}" fill="none" stroke="#134750" stroke-width="${w-1.5}"/>`;
   for(const[a,b,y]of runs(j=>m[j]))if(y)h+=`<path d="${arc(r-w+.75,r-.75,a,b)}" fill="${hi===v.B[i].n?'#fff':i<3?'#ffb59f':'#a9c9c5'}" opacity="${dim?.22:1}"/>`});
- for(const[a,b,t]of runs(j=>v.T[j]))h+=`<path d="${arc(151,173,a,b)}" fill="${HEAT[t]}"/>`;
+ for(const[a,b,t]of runs(j=>ng(v,j)?0:v.T[j]))h+=`<path d="${arc(151,173,a,b)}" fill="${HEAT[t]}"/>`;
  const best=topArc(v),bd=badArc(v),mid=(a,b,t,c,z)=>{const[x,y]=P(162,(a+b)/2);return`<text x="${x}" y="${y}" dy="5" text-anchor="middle" font-size="${z}" font-weight="700" fill="${c}">${t}</text>`};
- for(const[a,b,w]of runs(j=>ng(v,j)?v.W[j]:0))if(w)h+=`<path d="${arc(47,174,a,b)}" fill="#030c0f" fill-opacity="${[0,.8,.7,.6][w]}"/>`+(b-a>13?mid(a,b,'凶'+w,'#b7c6cb',13):'');
+ for(const[a,b,w]of runs(j=>ng(v,j)?v.W[j]:0))if(w)h+=`<path d="${arc(47,174,a,b)}" fill="#030c0f" fill-opacity="${[0,.5,.42,.34][w]}"/>`+(b-a>13?mid(a,b,'凶'+w,'#e6eef0',14):'');
  for(const[a,b,w]of runs(j=>v.W[j]>3?v.W[j]:0))if(w)h+=`<path d="${arc(174.5,177.5,a,b)}" fill="#b7c6cb"/>`;
  for(const[a,b,t]of runs(j=>okT(v,j)))if(t&&b-a>8)h+=mid(a,b,t,t>2?'#10282c':'#fff',t>1?16:14);
  DN.forEach((d,i)=>{const[x,y]=P(189,i*45);h+=`<text x="${x}" y="${y}" dy="5" text-anchor="middle" font-size="${i%2?13:17}" font-weight="700" fill="${ng(v,i*90)?'#8fa3a8':'#fff'}">${d}</text>`});
@@ -431,37 +431,46 @@ function fcast(){const base=Math.floor(nowX())+week*7;let h='<tr><th></th>';for(
 // ---- 地図 ----
 function initMap(){if(!window.L){$('mmsg').textContent='地図の部品を読み込めませんでした。通信を確認して開き直してください。';return}
  const touch1=matchMedia('(pointer:coarse)').matches;
- map=L.map('map',{touchZoom:'center',doubleClickZoom:'center',dragging:!touch1,scrollWheelZoom:false,zoomControl:true,worldCopyJump:false,minZoom:4,maxZoom:18});
+ map=L.map('map',{attributionControl:false,touchZoom:'center',doubleClickZoom:'center',dragging:!touch1,scrollWheelZoom:false,zoomControl:true,worldCopyJump:false,minZoom:4,maxZoom:18});
  const dec=a=>{let x=0,y=0;const o=[];for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];o.push([y/1000,x/1000])}return o};
  map.createPane('base').style.zIndex=250;const dp=map.createPane('disc');dp.style.zIndex=350;dp.style.pointerEvents='none';
  const base=L.layerGroup([...GEO.land.map(a=>L.polygon(dec(a),{pane:'base',className:'land',interactive:false,fillOpacity:1,smoothFactor:.5})),...GEO.line.map(a=>L.polyline(dec(a),{pane:'base',className:'bl',interactive:false}))]).addTo(map),names=L.layerGroup().addTo(map);
- map.attributionControl.setPrefix(false).addAttribution('海岸線・県境：国土地理院「地球地図日本」を加工');
- const label=()=>{names.clearLayers();const z=map.getZoom();if(z<8||tiles)return;const B=map.getBounds(),seen=new Set();for(const p of GEO.places){if(p[1].includes(' ')||!B.contains([p[2],p[3]]))continue;const q=map.latLngToContainerPoint([p[2],p[3]]),k=Math.floor(q.x/84)+'_'+Math.floor(q.y/34);if(seen.has(k))continue;seen.add(k);L.circleMarker([p[2],p[3]],{radius:2.5,color:'#4b6468',fillOpacity:1,interactive:false}).bindTooltip(p[1],{permanent:true,direction:'right',className:'ct',offset:[2,0]}).addTo(names)}};
- let tiles=false;map.on('moveend',label);map.on('zoomend',()=>draw());map.on('resize',()=>fit());map.on('moveend',back);
+ 
+ const label=()=>{names.clearLayers();const z=map.getZoom(),q0=map.getSize();if(z<8||tiles)return;const B=map.getBounds();for(const p of GEO.places){if(p[1].includes(' ')||!B.contains([p[2],p[3]]))continue;const q=map.latLngToContainerPoint([p[2],p[3]]),w=[...p[1]].length*13+4;
+  for(const dir of['right','left','top','bottom']){const r=dir==='right'?[q.x-4,q.y-10,q.x+8+w,q.y+10]:dir==='left'?[q.x-8-w,q.y-10,q.x+4,q.y+10]:dir==='top'?[q.x-w/2,q.y-26,q.x+w/2,q.y+4]:[q.x-w/2,q.y-4,q.x+w/2,q.y+26];if(r[0]<2||r[1]<2||r[2]>q0.x-2||r[3]>q0.y-2||hitBox(r))continue;box.push(r);
+   L.circleMarker([p[2],p[3]],{radius:3,color:'#0a2e35',weight:1.5,fillColor:'#fff',fillOpacity:1,interactive:false}).bindTooltip(p[1],{permanent:true,direction:dir,className:'ct',offset:dir==='right'?[3,0]:dir==='left'?[-3,0]:dir==='top'?[0,-2]:[0,2]}).addTo(names);break}}};relabel=label;
+ let tiles=false;map.on('zoomend',()=>draw());map.on('resize',()=>fit());map.on('moveend',()=>{back();draw()});
  // 地理院タイルを読める場所（自分で公開したページなど）では本物の地図に切り替える
- const im=new Image();im.onload=()=>{tiles=true;map.removeLayer(base);names.clearLayers();L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxNativeZoom:18,maxZoom:18,minZoom:5,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>'}).addTo(map)};im.src='https://cyberjapandata.gsi.go.jp/xyz/pale/5/28/12.png';
- map.on('click',e=>{const p={n:'地図で選んだ地点',lat:+e.latlng.lat.toFixed(5),lng:+e.latlng.lng.toFixed(5)};setPt(tap,p)});
+ const im=new Image();im.onload=()=>{tiles=true;map.removeLayer(base);names.clearLayers();L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxNativeZoom:18,maxZoom:18,minZoom:5}).addTo(map);$('attr').innerHTML='地図：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>（国土地理院）'};im.src='https://cyberjapandata.gsi.go.jp/xyz/pale/5/28/12.png';
+ map.on('click',e=>{const p={lat:+e.latlng.lat.toFixed(5),lng:+e.latlng.lng.toFixed(5)};setPt(tap,{n:nearName(p),...p})});
  over=L.layerGroup().addTo(map);fit();
  if(touch1){const b=$('mv');b.hidden=false;b.onclick=()=>{const on=!map.dragging.enabled();map.dragging[on?'enable':'disable']();b.setAttribute('aria-pressed',on);b.textContent=on?'地図の移動を終える':'指1本で地図を動かす'}}}
+const nearName=p=>{const k=GEO.places.map(a=>[dist(p,{lat:a[2],lng:a[3]}),a]).sort((a,b)=>a[0]-b[0])[0];return k&&k[0]<40?k[1][1].replace(/ /g,'')+'付近':'地図の地点'};
 const focus=()=>{const l=plans[sel]?.legs[leg];return l||{from:G.from,to:G.to,b:brg(G.from,G.to),d:dist(G.from,G.to)}};
 // 円盤は地図の枠いっぱい（上下か左右の短い方）。出発地を中央に置き、行き先が円の中に入る縮尺を選ぶ
+let box=[],relabel=()=>{};const hitBox=r=>box.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]),wide=t=>[...t].reduce((n,c)=>n+(c.charCodeAt(0)<256?8.5:14.2),0)+20;
 const discR=()=>{const z=map.getSize();return Math.max(60,Math.min(z.x,z.y)/2-6)};
 function fit(){if(!map||scr!=='map')return;const O=focus().from,P=plans[sel]?plans[sel].legs.flatMap(l=>[l.from,l.to]):[G.from,G.to],R=discR()*.78;let z=13;for(;z>4;z--){const o=map.project([O.lat,O.lng],z);if(P.every(p=>o.distanceTo(map.project([p.lat,p.lng],z))<=R))break}
  map.setView([O.lat,O.lng],z,{animate:false});draw()}
 const back=()=>{const O=focus().from,z=map.getSize();$('mc').hidden=map.latLngToContainerPoint([O.lat,O.lng]).distanceTo([z.x/2,z.y/2])<6};
 const line=(a,b)=>{const t=brg(a,b),d=dist(a,b);if(d<1)return[[a.lat,a.lng],[b.lat,b.lng]];return Array.from({length:25},(_,i)=>i===24?[b.lat,b.lng]:dest(a,brg(a,b),d*i/24))};
 function draw(){if(!v)return;$('mt').textContent=`${day(v.a)}${hm(v.a)}〜${hm(v.b)}`;if(!map||scr!=='map')return;over.clearLayers();const f=focus(),O=f.from,R=discR(),bd=badArc(v),k=topArc(v),z0=map.getSize(),R2=Math.hypot(z0.x,z0.y)*1.6,sec=(a,b,c,o)=>`<path d="${arc(0,R,a,b)}" fill="${c}" fill-opacity="${o}"/><path d="${arc(R,R2,a,b)}" fill="${c}" fill-opacity="${(o*.72).toFixed(2)}"/>`;
- let g='',tg='';const tag=(t,b,c)=>{const[x,y]=P(R*.6,b);tg+=`<div class="tag ${c}" style="position:absolute;left:${R+ +x}px;top:${R+ +y}px">${t}</div>`};
+ const legs=plans[sel]?plans[sel].legs:[f],cp=p=>map.latLngToContainerPoint([p.lat,p.lng]),c0=cp(O);
+ box=[[6,6,50,84]];DN.forEach((d,i)=>{const[x,y]=P(R-15,i*45).map(Number),w=i%2?15:10;box.push([c0.x+x-w,c0.y+y-10,c0.x+x+w,c0.y+y+10])});
+ const ps=[[legs[0].from,'出発'],...(legs[1]?[[legs[0].to,'経由 '+legs[0].to.n]]:[]),[legs.at(-1).to,legs.at(-1).to.n]].map(([p,t])=>({p,t:t.length>14?t.slice(0,13)+'…':t,q:cp(p)}));
+ for(const o of ps)box.push([o.q.x-10,o.q.y-10,o.q.x+10,o.q.y+10]);
+ for(const l of legs){const a=cp(l.from),b=cp(l.to),n=Math.min(40,Math.ceil(a.distanceTo(b)/10));for(let i=2;i<n-1;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;box.push([x-4,y-4,x+4,y+4])}}
+ for(const o of ps){const w=wide(o.t)/2,h=14,C=[[0,-26],[0,26],[w+14,0],[-w-14,0],[w*.7,-28],[-w*.7,-28],[w*.7,28],[-w*.7,28]].map(([x,y])=>{const X=Math.max(w+4,Math.min(z0.x-w-4,o.q.x+x));return[X,o.q.y+y]}),rc=([x,y])=>[x-w,y-h,x+w,y+h],k=C.find(c=>{const r=rc(c);return r[1]>3&&r[3]<z0.y-3&&!hitBox(r)})||C[0];o.d=[k[0]-o.q.x,k[1]-o.q.y];box.push(rc(k))}
+ let g='',tg='';const tag=(t,b,c)=>{let w=wide(t)/2,m=null;for(const s of[t,t.split('・')[0]]){if(m)break;t=s;w=wide(t)/2;for(const e of[0,7,-7,13,-13,19,-19,25,-25])for(const f of[.6,.7,.5,.8,.4,.3]){const[x,y]=P(R*f,b+e).map(Number),r=[c0.x+x-w,c0.y+y-14,c0.x+x+w,c0.y+y+14];if(!m&&!hitBox(r))m=[x,y,r]}}if(!m){const[x,y]=P(R*.6,b).map(Number);m=[x,y,[c0.x+x-w,c0.y+y-14,c0.x+x+w,c0.y+y+14]]}box.push(m[2]);const[x,y]=m;tg+=`<div class="tag ${c}" style="position:absolute;left:${R+ +x}px;top:${R+ +y}px">${t}</div>`};
  for(const[a,b,t]of runs(j=>okT(v,j)))if(t)g+=sec(a,b,'#ff5a36',[0,.18,.38,.6][t]);
- for(const[a,b,w]of runs(j=>ng(v,j)?v.W[j]:0))if(w)g+=sec(a,b,'#030c0f',[0,.62,.48,.34][w]);
+ for(const[a,b,w]of runs(j=>ng(v,j)?v.W[j]:0))if(w)g+=sec(a,b,'#030c0f',[0,.42,.33,.24][w]);
  g+=`<circle r="${R-2}" fill="none" stroke="#0a2e35" stroke-width="4"/><circle r="${R-2}" fill="none" stroke="#fff" stroke-width="1.5"/>`;
  DN.forEach((d,i)=>{const[x,y]=P(R-15,i*45);g+=`<text x="${x}" y="${y}" dy="5" text-anchor="middle" font-size="${i%2?13:16}" font-weight="700" fill="#fff" stroke="#0a2e35" stroke-width="4" paint-order="stroke">${d}</text>`});
  if(free&&!plans[sel]){const[x,y]=P(R-26,bear);g+=`<path d="M0 0L${x} ${y}" stroke="#ff5a36" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`}
  const sm=v.R.find(q=>q.n==='死門'),same=sm&&bd&&bd.n!=='死門'&&Math.abs(gap(sm.g[0]*45,(bd.a+bd.b)/2))<40;if(bd)tag(`凶${bd.w}位・${bd.n}${same?'＋死門':''}`,(bd.a+bd.b)/2,'n');if(sm&&!same&&bd?.n!=='死門')tag('凶2位・死門',sm.g[0]*45,'n');if(k)tag(`吉・レベル${k.t}`,(k.a+k.b)/2,'y');
  L.marker([O.lat,O.lng],{pane:'disc',interactive:false,keyboard:false,icon:L.divIcon({className:'disc',html:`<svg width="${2*R}" height="${2*R}" viewBox="${-R} ${-R} ${2*R} ${2*R}">${g}</svg>${tg}`,iconSize:[2*R,2*R],iconAnchor:[R,R]})}).addTo(over);back();
- const legs=plans[sel]?plans[sel].legs:[f];legs.forEach((l,j)=>{const act=!plans[sel]||j===leg;L.polyline(line(l.from,l.to),{color:'#fff',weight:act?8:5,opacity:.9,interactive:false}).addTo(over);L.polyline(line(l.from,l.to),{color:'#0e3b43',weight:act?4:2.5,dashArray:act?null:'6 6',interactive:false}).addTo(over)});
- const pin=(p,t)=>(t=t.length>14?t.slice(0,13)+'…':t,L.marker([p.lat,p.lng],{interactive:false,icon:L.divIcon({className:'',html:`<div class="tag" style="transform:translate(-50%,-135%)">${esc(t)}</div>`,iconSize:[0,0]})}).addTo(over)&&L.circleMarker([p.lat,p.lng],{radius:7,color:'#fff',weight:3,fillColor:'#0e3b43',fillOpacity:1,interactive:false}).addTo(over));
- pin(legs[0].from,'出発');if(legs[1])pin(legs[0].to,'経由 '+legs[0].to.n);pin(legs.at(-1).to,legs.at(-1).to.n);}
+ legs.forEach((l,j)=>{const act=!plans[sel]||j===leg;L.polyline(line(l.from,l.to),{color:'#fff',weight:act?8:5,opacity:.9,interactive:false}).addTo(over);L.polyline(line(l.from,l.to),{color:'#0e3b43',weight:act?4:2.5,dashArray:act?null:'6 6',interactive:false}).addTo(over)});
+ for(const o of ps){L.marker([o.p.lat,o.p.lng],{interactive:false,icon:L.divIcon({className:'',html:`<div class="tag" style="transform:translate(-50%,-50%) translate(${o.d[0].toFixed(1)}px,${o.d[1].toFixed(1)}px)">${esc(o.t)}</div>`,iconSize:[0,0]})}).addTo(over);L.circleMarker([o.p.lat,o.p.lng],{radius:7,color:'#fff',weight:3,fillColor:'#0e3b43',fillOpacity:1,interactive:false}).addTo(over)}relabel()}
 const saveG=()=>{try{localStorage.setItem('houi-pub-map',JSON.stringify(G))}catch{}};
 function setPt(w,p){G[w]=p;saveG();syncG();$('mmsg').textContent=`${w==='to'?'目的地':'出発地'}を${p.n}にしました。`;
  if(w==='from'){$('lng').value=S.lng=String(p.lng.toFixed(2));wipe();save();cur=fromX(v.x);later()}
@@ -474,7 +483,7 @@ const geocode=async q=>(await jget('https://msearch.gsi.go.jp/address-search/Add
 const gsearch=q=>'https://www.google.com/maps/search/?'+new URLSearchParams({api:1,query:q});
 let ask=0;
 async function take(w,text){const id=++ask,lab=w==='to'?'目的地':'出発地',say=t=>{if(id===ask)$('mmsg').textContent=t};$('cand').innerHTML='';
- const set=p=>{if(id!==ask)return;$('cand').innerHTML='';setPt(w,{...p,n:(p.n||'指定した地点').slice(0,40)})};
+ const set=p=>{if(id!==ask)return;$('cand').innerHTML='';setPt(w,{...p,n:(p.n||nearName(p)).slice(0,40)})};
  const ex=find(text);if(ex)return set(pt(ex));
  let g=readPlace(text);if(g.p)return set({...g.p,n:g.n});
  if(g.url){say('リンクの場所を確認しています…');
@@ -538,7 +547,7 @@ $('dial').onpointerup=e=>{if(dp&&(dp.m||Math.hypot(e.clientX-dp.x,e.clientY-dp.y
 $('list').onclick=e=>{const b=e.target.closest('button');if(b){const n=b.dataset.n;hi=hi===n?null:n;dial();read();$('list').querySelector(`[data-n="${n}"]`).focus()}};
 KEYS.forEach(k=>$(k).onchange=e=>{const el=e.target;if(el.type==='number'&&(el.value===''||!el.checkValidity())){el.value=S[k];return}const x=v.x;S[k]=el.value;wipe();save();if(k==='lng'||k==='clock')cur=fromX(x);if(k==='use'){hi=null;cs=null;syncG()}show();later()});
 const start=d=>{try{Object.assign(S,JSON.parse(localStorage.getItem('houi-pub')||'{}'))}catch{}
- if(d?.S){Object.assign(S,d.S);bear=d.bear;hi=d.hi}KEYS.forEach(k=>$(k).value=S[k]);$('bS').value=S.sex;try{Object.assign(G,JSON.parse(localStorage.getItem('houi-pub-map')||'{}'))}catch{}if(d?.G)Object.assign(G,d.G);G.span={day:'7',trip:'90',move:'365',...G.span};syncG();cur=d?.cur||fromX(nowX());
+ if(d?.S){Object.assign(S,d.S);bear=d.bear;hi=d.hi}KEYS.forEach(k=>$(k).value=S[k]);$('bS').value=S.sex;try{Object.assign(G,JSON.parse(localStorage.getItem('houi-pub-map')||'{}'))}catch{}if(d?.G)Object.assign(G,d.G);for(const w of['from','to'])if(G[w]?.n==='地図で選んだ地点'||G[w]?.n==='指定した地点')G[w].n=nearName(G[w]);G.span={day:'7',trip:'90',move:'365',...G.span};syncG();cur=d?.cur||fromX(nowX());
  if(!d?.S)bear=Math.round(brg(G.from,G.to))%360;aim(bear);show();later();tab(d?.scr||'set',0);
  // Googleマップの「共有」から開いた時は、その場所を目的地にする
  const q=new URLSearchParams(location.search),sh=['title','text','url'].map(k=>q.get(k)).filter(Boolean).join('\n');if(sh){history.replaceState(null,'',location.pathname);tab('map');take('to',sh)}};
