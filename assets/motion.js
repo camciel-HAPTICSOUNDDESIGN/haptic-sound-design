@@ -38,7 +38,7 @@
   header.parentNode.insertBefore(menu, header.nextSibling);
   var mPath = $('path', menu), mLinks = $$('a', menu);
   var M = { closed: 'M0,0 H100 V0 Q50,0 0,0 Z', mid: 'M0,0 H100 V50 Q50,100 0,50 Z', full: 'M0,0 H100 V100 Q50,100 0,100 Z', up: 'M0,0 H100 V0 Q50,-40 0,0 Z' };
-  var isOpen = false, busy = false;
+  var isOpen = false, busy = false, pending = null;
 
   function setMenuA11y(o) {
     menu.setAttribute('aria-hidden', o ? 'false' : 'true');
@@ -49,13 +49,14 @@
     if (busy || isOpen) return; busy = true; isOpen = true;
     body.classList.add('is-open'); menu.classList.add('is-live'); setMenuA11y(true);
     if (!anim) { mPath.setAttribute('d', M.full); busy = false; mLinks[0].focus(); return; }
-    G.timeline({ onComplete: function () { busy = false; mLinks[0].focus({ preventScroll: true }); } })
+    G.timeline({ onComplete: function () { busy = false; if (pending) { var p = pending; pending = null; closeMenu(p); } else { mLinks[0].focus({ preventScroll: true }); } } })
       .set(mPath, { attr: { d: M.closed } })
       .to(mPath, { attr: { d: M.mid }, duration: .45, ease: 'power2.in' })
       .to(mPath, { attr: { d: M.full }, duration: .45, ease: 'power2.out' })
       .fromTo(mLinks, { yPercent: 120 }, { yPercent: 0, duration: .9, ease: 'power4.out', stagger: .07 }, '-=.25');
   }
   function closeMenu(after) {
+    if (busy && isOpen) { pending = after || function () {}; return; }
     if (busy || !isOpen) return; busy = true; isOpen = false;
     body.classList.remove('is-open'); setMenuA11y(false);
     function done() { menu.classList.remove('is-live'); busy = false; if (after) after(); }
