@@ -83,3 +83,11 @@ html.js-motion body>div{position:relative}
 body>div{background-image:url(textures/flannel-paper.jpg)!important;background-size:480px 480px!important;background-position:0 var(--hsd-bgy,0px)!important}
 #about,#contact,#design article{background-image:url(textures/flannel-white.jpg)!important;background-size:480px 480px!important;background-position:0 var(--hsd-bgy,0px)!important}
 #listen{background-image:url(textures/pile-navy.jpg)!important;background-size:480px 480px!important;background-position:0 var(--hsd-bgy,0px)!important}
+
+/* もっと知る：カードにカーソルを重ねるとズーム */
+#read a[target="_blank"]{background-image:url(textures/flannel-white.jpg)!important;background-size:480px 480px!important;background-position:0 var(--hsd-bgy,0px)!important;transition:transform .7s cubic-bezier(.2,.7,.2,1),box-shadow .7s cubic-bezier(.2,.7,.2,1);will-change:transform}
+@media (hover:hover) and (pointer:fine){
+  #read a[target="_blank"]:hover{transform:scale(1.04);box-shadow:0 18px 40px -18px rgba(30,36,48,.35)}
+}
+#read a[target="_blank"]:focus-visible{transform:scale(1.04);box-shadow:0 18px 40px -18px rgba(30,36,48,.35);outline:2px solid #4A5A78;outline-offset:4px}
+@media (prefers-reduced-motion: reduce){#read a[target="_blank"]{transition:none}}
