@@ -378,7 +378,7 @@ async function take(w,text){const id=++ask,lab=w==='to'?'目的地':'出発地',
   if(!g.n){say('このリンクからは場所を読み取れませんでした。Googleマップで地点を長押しして、出てきた緯度・経度を貼ってください。');$(w).value=G[w].n;return}}
  const q=g.n.replace(/^(〒?\d{3}-?\d{4}\s*)/,'').replace(/日本、\s*/,'').replace(/〒\d{3}-?\d{4}\s*/,'').trim();
  if(!window.claude)try{say(`「${q.slice(0,30)}」を探しています…`);let L=await geocode(q);const ad=q.match(/(東京都|北海道|(?:京都|大阪)府|.{2,3}県).+/)?.[0];if(!L.length&&ad&&ad!==q)L=await geocode(ad.split(/\s/)[0]);if(id!==ask)return;
-  if(L.length===1)return set({...L[0],n:g.url?g.n:L[0].n});
+  if(L.length===1){set(L[0]);if(g.url||L[0].n!==q)$('mmsg').textContent=`${lab}を「${L[0].n}」にしました。住所検索の結果なので、地図で位置を確かめてください。`;return}
   if(L.length){$('cand').innerHTML=L.slice(0,6).map((x,i)=>`<button data-c="${i}">${esc(x.n)}</button>`).join('');$('cand').onclick=e=>{const b=e.target.closest('button');if(b)set(L[+b.dataset.c])};say(`${lab}の候補が${L.length}件あります。選んでください。`);$(w).value=G[w].n;return}}catch{}
  const lo=find(q,1);if(lo)return set(pt(lo));
  if(id!==ask)return;say(`「${q.slice(0,30)}」は見つかりませんでした。Googleマップで探して、共有リンクか緯度・経度を貼ってください。`);$('cand').innerHTML=`<a href="${esc(gsearch(q))}" target="_blank" rel="noopener">Googleマップで探す</a>`;$(w).value=G[w].n}
