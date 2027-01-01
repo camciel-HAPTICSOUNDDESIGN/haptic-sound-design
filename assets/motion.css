@@ -79,7 +79,7 @@ html.js-motion body>div{position:relative}
   .hsd-orb{display:none}
 }
 
-/* 布の質感：明るい欄はフランネル、紺の欄はパイル（ベロア）風 */
-body>div{background-image:url(textures/flannel.svg)!important;background-size:320px 320px!important}
-#about,#contact,#design article{background-image:url(textures/flannel.svg)!important;background-size:320px 320px!important}
-#listen{background-image:url(textures/pile.svg)!important;background-size:300px 300px!important}
+/* 布の質感：明るい欄はフランネル、紺の欄はパイル（ベロア）。MiriCanvasで生成した布の写真を、継ぎ目なく並ぶように加工したもの */
+body>div{background-image:url(textures/flannel-paper.jpg)!important;background-size:480px 480px!important}
+#about,#contact,#design article{background-image:url(textures/flannel-white.jpg)!important;background-size:480px 480px!important}
+#listen{background-image:url(textures/pile-navy.jpg)!important;background-size:480px 480px!important}
