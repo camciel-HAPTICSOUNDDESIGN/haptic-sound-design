@@ -289,15 +289,17 @@ const inRange=o=>o>ord(1997,1,1)&&o<ord(2060,12,1);
 const day=x=>{const[,m,d,w]=ymd(Math.floor(x+1/2880));return`${m}/${d}（${WD[w]}）`};
 const memo=new Map();
 const at=c=>{const k=c[0]*13+c[1];if(!memo.has(k)){if(memo.size>5000)memo.clear();memo.set(k,at0(c))}return memo.get(k)};
-const at0=c=>{const[a,b]=span(c),x=(a+b)/2,A=boards(c[0],c[1],x,S),K=BAN[S.use],B=[...K.map(k=>A.find(r=>r.k==='九星'+k)),...A.filter(r=>SUP[S.use].includes(r.k))],M=lucky(B,S),R=bads(c[0],c[1],x,S);
- return{a,b,x,B,M,T:M[0].map((p,i)=>level(p,M[1][i],M[2][i])),Q:tally(M.slice(3)),X:badMask({m:36,g:ownBad(R.C[K[2]],+S.star)},S),R,W:worst(R,S)}};
+// 表示はいつも 年→月→日→時 の順。主役2枚と仕上げ1枚の区別は BAN が持つ
+const KS=()=>['年','月','日','時'].filter(k=>BAN[S.use].includes(k)),K3=()=>BAN[S.use][2];
+const at0=c=>{const[a,b]=span(c),x=(a+b)/2,A=boards(c[0],c[1],x,S),K=KS(),I=BAN[S.use].map(k=>K.indexOf(k)),B=[...K.map(k=>A.find(r=>r.k==='九星'+k)),...A.filter(r=>SUP[S.use].includes(r.k))],M=lucky(B,S),R=bads(c[0],c[1],x,S),Y=K.map(k=>badMask({m:36,g:ownBad(R.C[k],+S.star)},S));
+ return{a,b,x,B,M,T:M[0].map((_,i)=>level(M[I[0]][i],M[I[1]][i],M[I[2]][i])),Q:tally(M.slice(3)),Y,X:Y[I[2]],R,W:worst(R,S)}};
 // その日の八方位。時刻で変わる用途は、出発できる時間の中でいちばん良い時間帯をとる
 const dm=new Map(),wipe=()=>{memo.clear();dm.clear()};
 const dayCell=o=>{if(dm.has(o))return dm.get(o);const f=off(o+.5),[h0,h1]=S.use==='move'?[0,1]:G.hours.split('-').map(h=>h/24),L=[];
  for(const s of S.use==='move'?[6]:[0,1,2,3,4,5,6,7,8,9,10,11,12]){const a=o+(s?2*s-1:0)/24-f,b=o+(s===12?24:s?2*s+1:1)/24-f;if(S.use==='move'||Math.min(b,o+h1)-Math.max(a,o+h0)>=10/1440)L.push(cell8(o,s,(a+b)/2,S))}
  const z=RING.map((_,d)=>{const C=L.map(c=>c[d]),k=C.reduce((p,q)=>(q.lv<0&&p.lv<0?q.lv<p.lv:q.lv>p.lv||q.lv===p.lv&&q.q>p.q)?q:p);return{...k,d,ts:C.filter(c=>c.lv===k.lv).map(c=>c.s)}});dm.set(o,z);return z};
-const KS=()=>BAN[S.use],bi=b=>Math.floor(mod(b,360)*2)%NB,sup=(u,b)=>u.Q[bi(b)];
-const chips=(u,b)=>KS().map((k,i)=>`<span class="bc ${u.M[i][bi(b)]?'y':i===2&&u.X[bi(b)]?'n':''}">${k}盤${u.M[i][bi(b)]?'吉':i===2&&u.X[bi(b)]?'凶':'―'}</span>`).join('');
+const bi=b=>Math.floor(mod(b,360)*2)%NB,sup=(u,b)=>u.Q[bi(b)];
+const chips=(u,b)=>KS().map((k,i)=>`<span class="bc ${u.M[i][bi(b)]?'y':u.Y[i][bi(b)]?'n':''}">${k}盤${u.M[i][bi(b)]?'吉':u.Y[i][bi(b)]?'凶':'―'}</span>`).join('');
 const runs=f=>{const R=[];let s=0;for(let i=1;i<=NB;i++)if(i===NB||f(i)!==f(s)){R.push([s/2,i/2,f(s)]);s=i}
  if(R.length>1&&R[0][2]===R.at(-1)[2]){R[0][0]=R.pop()[0]-360}return R};
 const P=(r,a)=>[(r*Math.sin(a*RAD)).toFixed(2),(-r*Math.cos(a*RAD)).toFixed(2)];
@@ -345,7 +347,7 @@ function tiers(){const X=new Set(badsAt(v,bear));$('tiers').innerHTML=TIER.map((
  const L=Object.values(G);return`<li class="${i<3?'x':''}"><b>${i+1}位</b><span>${L.length?L.map(q=>`<span class="${q.h?'hit':''}">${q.n}${/[年月日時]/.test(q.c[0])?`（${q.c.join('・')}）`:''} <strong>${DN[q.d]}</strong></span>`).join(''):'<em>この時間帯はなし</em>'}<small>${w}</small></span></li>`}).join('')}
 function read(){const i=bear*2,d=Math.round(bear/45)%8;
  $('rd').textContent=`${DN[d]} ${bear}度`;$('rc').innerHTML=`${ng(v,i)?'':`吉レベル${v.T[i]}　`}${chips(v,bear)}<small>ほかの占術は${v.B.length-3}つ中${v.Q[i]}つが吉</small>`;const X=badsAt(v,bear);$('rb').textContent=X.length?`凶${X[0].r}位 ${X[0].n}${X.length>1?` ほか${X.length-1}つ`:''}${X[0].r>3?'（注意）':'（避ける）'}`:'凶なし';tiers();
- $('list').innerHTML=v.B.map((b,j)=>`<button data-n="${b.n}" class="${hi===b.n?'on':''}" aria-pressed="${hi===b.n}"><i class="${v.M[j][i]?'y':''}">${v.M[j][i]?'吉':'―'}</i><span><b>${b.n}</b><small>${j<2?'用途の主役・':j===2?'レベル3の決め手・':''}${b.w}</small></span><small>${b.z?`冬至から約${b.z}日`:'冬至ちょうど'}</small></button>`).join('')}
+ $('list').innerHTML=v.B.map((b,j)=>`<button data-n="${b.n}" class="${hi===b.n?'on':''}" aria-pressed="${hi===b.n}"><i class="${v.M[j][i]?'y':''}">${v.M[j][i]?'吉':'―'}</i><span><b>${b.n}</b><small>${j>2?'':KS()[j]===K3()?'レベル3の決め手・':'用途の主役・'}${b.w}</small></span><small>${b.z?`冬至から約${b.z}日`:'冬至ちょうど'}</small></button>`).join('')}
 function show(){v=at(cur);$('slot').textContent=`${day(v.a)}${hm(v.a)}〜${hm(v.b)}`;
  const t=terms[lastLE(terms.filter(t=>t[1]===0),v.x,e=>e[0])]&&terms.filter(t=>t[1]===0),z=t[lastLE(t,v.x,e=>e[0])];
  $('sun').innerHTML=`<i>${ZH[cur[1]%12]}の刻${S.clock==='solar'?`（太陽の時刻で${[23,1,3,5,7,9,11,13,15,17,19,21][cur[1]%12]}〜${cur[1]%12*2+1}時・時計より${Math.abs(Math.round(off(v.x)*1440))}分${off(v.x)<0?'遅い':'早い'}）`:''}</i> <i>太陽黄経${lonAt(v.x).toFixed(1)}度</i> <i>冬至点から${Math.floor(v.x-z[0])}日</i>`;
@@ -399,7 +401,7 @@ function plan(){const mv=S.use==='move',O=G.from,d=free?50:dist(O,G.to),b=free?b
  if(mv)for(let o=Math.floor(n0);o<end;o++){const u=at([o,6]);slots.push({c:[o,6],u,t:o+.5,e:o+.5})}
  else for(let c=fromX(n0);;c=step(c,1)){const u=at(c);if(u.a>end)break;const o=Math.floor((u.a+u.b)/2),t=Math.max(u.a,n0,o+h0),e=Math.min(u.b,o+h1);if(e-t>=10/1440)slots.push({c,u,t,e})}
  if(d<.2){$('plans').innerHTML='<p>出発地と目的地が同じです。目的地を選び直してください。</p>';return}
- const J=bi(b);let dir=slots.map(s=>({s,q:score(s.u,b),k:sup(s.u,b)+(s.u.X[J]?-9:s.u.M[2][J]?9:0)})).filter(x=>x.q>0).sort((x,y)=>y.q-x.q||y.k-x.k||x.s.t-y.s.t);
+ const J=bi(b);let dir=slots.map(s=>({s,q:score(s.u,b),k:sup(s.u,b)+(s.u.X[J]?-9:s.u.M[KS().indexOf(K3())][J]?9:0)})).filter(x=>x.q>0).sort((x,y)=>y.q-x.q||y.k-x.k||x.s.t-y.s.t);
  if(S.use!=='day'){const D=new Set();dir=dir.filter(x=>!D.has(Math.floor(x.s.t))&&D.add(Math.floor(x.s.t)))}
  per=[];if(mv)for(const s of slots)if(score(s.u,b)>1){const p=per.at(-1);if(p&&p[1]===s.c[0]-1)p[1]=s.c[0];else per.push([s.c[0],s.c[0]])}
  const top=dir[0]?.q||0,best={};
@@ -415,7 +417,7 @@ function plan(){const mv=S.use==='move',O=G.from,d=free?50:dist(O,G.to),b=free?b
 const gnav=l=>'https://www.google.com/maps/dir/?'+new URLSearchParams({api:1,destination:l.to.lat+','+l.to.lng,travelmode:{car:'driving',walk:'walking'}[G.mode],dir_action:'navigate'});
 const gmap=l=>'https://www.google.com/maps/dir/?'+new URLSearchParams({api:1,origin:l.from.lat+','+l.from.lng,destination:l.to.lat+','+l.to.lng,travelmode:{car:'driving',train:'transit',walk:'walking'}[G.mode]});
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-function listPlans(d,b,top,nv){const mv=S.use==='move',ln=l=>mv?`<b>${day(l.t)}</b> に引っ越す`:`${when(l.t)}〜${hm(l.e)} に出発`,meta=l=>{const X=badsAt(l.s.u,l.b);return`${chips(l.s.u,l.b)}<br>ほかの占術は${l.s.u.B.length-3}つ中${sup(l.s.u,l.b)}つが吉<br>${dn(l.b)}${free?'':`・約${km(l.d*1.3)}km・${mins(trip(l.d))}`}${X.length?`<br>注意：${[...new Set(X.map(q=>`${q.n}（${q.r}位）`))].join('、')}`:l.s.u.X[bi(l.b)]?`<br>主役の盤に凶なし（${KS()[2]}盤の凶は参考）`:'<br>凶なし'}`};
+function listPlans(d,b,top,nv){const mv=S.use==='move',ln=l=>mv?`<b>${day(l.t)}</b> に引っ越す`:`${when(l.t)}〜${hm(l.e)} に出発`,meta=l=>{const X=badsAt(l.s.u,l.b);return`${chips(l.s.u,l.b)}<br>ほかの占術は${l.s.u.B.length-3}つ中${sup(l.s.u,l.b)}つが吉<br>${dn(l.b)}${free?'':`・約${km(l.d*1.3)}km・${mins(trip(l.d))}`}${X.length?`<br>注意：${[...new Set(X.map(q=>`${q.n}（${q.r}位）`))].join('、')}`:l.s.u.X[bi(l.b)]?`<br>主役の盤に凶なし（${K3()}盤の凶は参考）`:'<br>凶なし'}`};
  $('plans').innerHTML=`${mv?`<p class="per">${per.length?`年盤と月盤がそろう期間（レベル2以上）：<b>${per.slice(0,8).map(([a,z])=>a===z?day(a+.5):`${day(a+.5)}〜${day(z+.5)}`).join('、')}</b>`:'この方角で年盤と月盤がそろう期間は、探した範囲にはありません。'}</p>`:''}`+(plans.length?plans.map((p,i)=>`<article class="${i===sel?'on':''}"><h3>${p.legs[1]?`${esc(p.legs[0].to.n)}を経由・どちらもレベル${Math.min(p.legs[0].q,p.legs[1].q)}以上`:`${mv?'':'直行・'}吉レベル${p.legs[0].q}`}</h3>${p.legs[1]?`<ol>${p.legs.map(l=>`<li>${ln(l)}、${esc(l.to.n)}へ（レベル${l.q}）<br><small>${meta(l)}</small></li>`).join('')}</ol><p><small>この日の直行は${p.dd<0?'凶3位以内の方角だけ':p.dd?`レベル${p.dd}まで`:'吉なし'}</small></p>`:`<p>${ln(p.legs[0])}<br><small>${meta(p.legs[0])}</small></p>`}<div class="go">${p.legs.map((l,j)=>`<button data-i="${i}" data-j="${j}">${p.legs[1]?`${j+1}区間目を`:''}地図で見る</button>`).join('')}${free?'':p.legs.map((l,j)=>`<a href="${gmap(l).replace(/&/g,'&amp;')}" target="_blank" rel="noopener">${p.legs[1]?`${j+1}区間目の`:''}道順を見る</a>${G.mode==='train'?'':`<a class="nav1" href="${gnav(l).replace(/&/g,'&amp;')}" target="_blank" rel="noopener">${p.legs[1]?`${j+1}区間目の`:''}案内を始める</a>`}`).join('')}</div></article>`).join(''):'<p>この期間と時間帯には、勧められる時間がありません（吉がないか、凶3位以内の方角です）。期間か時間を広げてください。</p>')
  +(nv||mv||free||top>2?'':+G.span[S.use]>30?'<p class="note">経由案は、探す期間を30日以内にすると出ます。</p>':'<p class="note">直行よりレベルが上がる経由地（両区間ともレベル2以上）は、この条件では見つかりませんでした。</p>')}
 // ---- 方位の選択 ----
