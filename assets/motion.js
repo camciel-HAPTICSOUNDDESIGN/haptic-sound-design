@@ -17,7 +17,7 @@
   function $$(s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); }
   function go(hash) {
     var t = doc.querySelector(hash);
-    if (t) t.scrollIntoView({ behavior: 'auto', block: 'start' });
+    if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.pageYOffset - 72, behavior: 'instant' });
     if (history.replaceState) history.replaceState(null, '', hash);
   }
 
@@ -88,7 +88,7 @@
       G.timeline()
         .set(cPath, { attr: { d: 'M0,100 H100 V100 Q50,100 0,100 Z' } })
         .to(cPath, { attr: { d: 'M0,100 H100 V50 Q50,0 0,50 Z' }, duration: .45, ease: 'power2.in' })
-        .to(cPath, { attr: { d: 'M0,100 H100 V0 Q50,0 0,0 Z' }, duration: .35, ease: 'power2.out', onComplete: function () { go(h); if (window.ScrollTrigger) ScrollTrigger.refresh(); } })
+        .to(cPath, { attr: { d: 'M0,100 H100 V0 Q50,0 0,0 Z' }, duration: .35, ease: 'power2.out', onComplete: function () { go(h); } })
         .to(cPath, { attr: { d: 'M0,100 H100 V0 Q50,60 0,0 Z' }, duration: .4, ease: 'power2.in', delay: .1 })
         .to(cPath, { attr: { d: 'M0,100 H100 V100 Q50,100 0,100 Z' }, duration: .4, ease: 'power2.out' });
     });
