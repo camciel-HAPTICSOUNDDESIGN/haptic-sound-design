@@ -130,7 +130,7 @@
     if (!f.style.width) f.style.width = '100%';
     img.parentNode.insertBefore(f, img); f.appendChild(img);
     if (anim && window.ScrollTrigger) {
-      G.fromTo(img, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: f, start: 'top bottom', end: 'bottom top', scrub: true } });
+      G.fromTo(img, { '--hsd-py': '-5%' }, { '--hsd-py': '5%', ease: 'none', scrollTrigger: { trigger: f, start: 'top bottom', end: 'bottom top', scrub: true } });
     }
   }
   function frameAll() { $$('#top > img, #design article > img, #listen img').forEach(frameIt); }
