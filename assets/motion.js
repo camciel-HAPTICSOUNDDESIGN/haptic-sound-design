@@ -180,6 +180,31 @@
     } else { start(); }
   }
 
+  /* ───────── 音の設計のカード：画像と文章が順に出る ───────── */
+  function animateCard(art) {
+    if (!anim || !window.ScrollTrigger || art.dataset.hsdCard) return;
+    art.dataset.hsdCard = '1';
+    var frame = $('.hsd-frame', art) || $('img', art);
+    var box = frame && frame.nextElementSibling;
+    var tl = G.timeline({ scrollTrigger: { trigger: art, start: 'top 80%' } });
+    if (frame) tl.fromTo(frame, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.2, ease: 'power2.out' });
+    if (!box) return;
+    Array.prototype.forEach.call(box.children, function (el) {
+      if (el.tagName === 'H3') {
+        splitLines(el);
+        tl.from($$('.hsd-line>span', el), { yPercent: 110, duration: 1, ease: 'power4.out', stagger: .08 }, '-=.7');
+      } else if (el.tagName === 'P' && !el.children.length && el.textContent.trim().length > 20) {
+        typeIn(el);
+      } else if (el.tagName === 'UL') {
+        tl.from(el.children, { opacity: 0, y: 12, duration: .6, ease: 'power2.out', stagger: .06 }, '-=.4');
+      } else {
+        tl.from(el, { opacity: 0, y: 10, duration: .6, ease: 'power2.out' }, '-=.6');
+      }
+    });
+  }
+  $$('#design article').forEach(animateCard);
+  if (d02Box && window.MutationObserver) new MutationObserver(function () { delete d02Box.dataset.hsdCard; animateCard(d02Box); }).observe(d02Box, { childList: true });
+
   /* ───────── 背景（色のにじみ・布の質感）を手前より速くスクロール ───────── */
   if (anim && window.ScrollTrigger) {
     var wrap = header.parentNode;
@@ -191,9 +216,9 @@
       var k = [.8, .6, .9, .65, .75][i];
       G.to(d, { y: function () { return -(doc.documentElement.scrollHeight - innerHeight) * k; }, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true, invalidateOnRefresh: true } });
     });
-    /* 布の質感：スクロール量の35%ぶん、スクロール量の70%ぶんさらに上へずらす → 手前より速く流れて見える */
+    /* 布の質感：スクロール量の35%ぶん、スクロール量と同じだけさらに上へずらす（1000px スクロールで 2000px 動く） → 手前より速く流れて見える */
     var ticking = false;
-    function bgMove() { ticking = false; root.style.setProperty('--hsd-bgy', (-window.pageYOffset * 0.7).toFixed(1) + 'px'); }
+    function bgMove() { ticking = false; root.style.setProperty('--hsd-bgy', (-window.pageYOffset * 1.0).toFixed(1) + 'px'); }
     window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(bgMove); } }, { passive: true });
     bgMove();
   }
@@ -215,6 +240,8 @@
     var c = src.cloneNode(true);
     $$('[id]', c).forEach(function (n) { n.removeAttribute('id'); });
     $$('.hsd-line', c).forEach(function (n) { n.outerHTML = n.firstChild.innerHTML; });
+    $$('.hsd-type', c).forEach(function (n) { n.textContent = n.getAttribute('aria-label'); n.classList.remove('hsd-type'); n.removeAttribute('aria-label'); });
+    $$('[style*="opacity"], [style*="transform"]', c).forEach(function (n) { n.style.opacity = ''; n.style.transform = ''; n.style.translate = ''; });
     return c.innerHTML;
   }
   function mark(img) {
