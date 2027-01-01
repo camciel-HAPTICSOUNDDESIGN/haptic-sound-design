@@ -138,39 +138,49 @@
   if (d02Box && window.MutationObserver) new MutationObserver(function () { frameAll(); if (window.ScrollTrigger) ScrollTrigger.refresh(); }).observe(d02Box, { childList: true });
 
   /* ───────── トップ：画像のフェードインと、説明文の打ち込み表示 ───────── */
+  var t0 = Date.now();
   var heroImg = $('#top .hsd-frame') || $('#top > img');
   var heroP = $('#top h1') && $('#top h1').parentNode.querySelector('h1 ~ p');
   if (anim) {
     if (heroImg) G.fromTo(heroImg, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.8, ease: 'power2.out', delay: .35 });
-    if (heroP) {
-      var full = heroP.textContent;
-      heroP.setAttribute('aria-label', full);
-      heroP.classList.add('hsd-type');
-      heroP.innerHTML = '<span class="hsd-type__ghost" aria-hidden="true"></span><span class="hsd-type__live" aria-hidden="true"><span class="hsd-type__txt"></span><span class="hsd-caret"></span></span>';
-      $('.hsd-type__ghost', heroP).textContent = full;
-      var txt = $('.hsd-type__txt', heroP), caret = $('.hsd-caret', heroP), chars = Array.from(full), n = 0;
-      function tick() {
-        n++; txt.textContent = chars.slice(0, n).join('');
-        if (n < chars.length) { var c = chars[n - 1]; setTimeout(tick, /[、。，．]/.test(c) ? 140 : 30); }
-        else caret.classList.add('is-done');
-      }
-      var started = false, t0 = Date.now();
-      function start() {
-        if (started) return; started = true;
-        /* ページを開いた直後なら、見出しが出終わるのを少し待つ */
-        var wait = Math.max(0, 900 - (Date.now() - t0));
-        setTimeout(tick, wait);
-      }
-      if ('IntersectionObserver' in window) {
-        var io = new IntersectionObserver(function (es) {
-          es.forEach(function (e) { if (e.isIntersecting) { io.disconnect(); start(); } });
-        }, { threshold: 0.2 });
-        io.observe(heroP);
-      } else { start(); }
+    var typeTargets = [];
+    if (heroP) typeTargets.push(heroP);
+    $$('#about p').forEach(function (p) {
+      var nx = p.nextElementSibling;
+      if (nx && nx.tagName === 'H2') return;            /* 見出しの上の小さな英字は除く */
+      if (p.children.length || p.textContent.trim().length < 20) return;
+      typeTargets.push(p);
+    });
+    ['#design > h2 + p', '#listen h2 + p'].forEach(function (sel) { var p = $(sel); if (p && !p.children.length) typeTargets.push(p); });
+    typeTargets.forEach(function (p) { typeIn(p); });
+  }
+  function typeIn(el) {
+    var full = el.textContent.trim();
+    el.setAttribute('aria-label', full);
+    el.classList.add('hsd-type');
+    el.innerHTML = '<span class="hsd-type__ghost" aria-hidden="true"></span><span class="hsd-type__live" aria-hidden="true"><span class="hsd-type__txt"></span><span class="hsd-caret"></span></span>';
+    $('.hsd-type__ghost', el).textContent = full;
+    var txt = $('.hsd-type__txt', el), caret = $('.hsd-caret', el), chars = Array.from(full), n = 0, started = false;
+    function tick() {
+      n++; txt.textContent = chars.slice(0, n).join('');
+      if (n < chars.length) { var c = chars[n - 1]; setTimeout(tick, /[、。，．]/.test(c) ? 140 : 30); }
+      else caret.classList.add('is-done');
     }
+    function start() {
+      if (started) return; started = true;
+      /* ページを開いた直後なら、見出しが出終わるのを少し待つ。スクロールで出てきたときも、見出しのあとに始める */
+      var wait = Math.max(450, 900 - (Date.now() - t0));
+      setTimeout(tick, wait);
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { io.disconnect(); start(); } });
+      }, { threshold: 0.35 });
+      io.observe(el);
+    } else { start(); }
   }
 
-  /* ───────── 背景の色のにじみ（遅れてスクロール） ───────── */
+  /* ───────── 背景（色のにじみ・布の質感）を手前より速くスクロール ───────── */
   if (anim && window.ScrollTrigger) {
     var wrap = header.parentNode;
     var bg = doc.createElement('div'); bg.className = 'hsd-bg'; bg.setAttribute('aria-hidden', 'true');
@@ -179,8 +189,13 @@
     wrap.insertBefore(bg, wrap.firstChild);
     $$('.hsd-orb', bg).forEach(function (d, i) {
       var k = [.45, .3, .5, .35, .4][i];
-      G.to(d, { y: function () { return (doc.documentElement.scrollHeight - innerHeight) * k; }, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true, invalidateOnRefresh: true } });
+      G.to(d, { y: function () { return -(doc.documentElement.scrollHeight - innerHeight) * k; }, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true, invalidateOnRefresh: true } });
     });
+    /* 布の質感：スクロール量の35%ぶん、さらに上へずらす → 手前より速く流れて見える */
+    var ticking = false;
+    function bgMove() { ticking = false; root.style.setProperty('--hsd-bgy', (-window.pageYOffset * 0.35).toFixed(1) + 'px'); }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(bgMove); } }, { passive: true });
+    bgMove();
   }
 
   /* ───────── 作品を開く ───────── */
