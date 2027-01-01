@@ -68,7 +68,7 @@ main .w{display:grid;gap:36px 48px}
 section,.mapw,.top{scroll-margin-top:52px}
 .mapw{position:relative}.mapw .w{padding-bottom:12px;display:grid;gap:12px}
 .od{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.od label{font-size:14px;color:var(--sub);display:grid;gap:4px}.od input{width:100%;color:var(--ink);font-size:16px}
-.tap{display:flex;gap:8px;flex-wrap:wrap}.tap button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.tap{display:flex;gap:8px;flex-wrap:wrap}.tap a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}#cand:empty{display:none}.tap button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
 #map{height:min(58vh,560px);min-height:360px;background:light-dark(#d4e6ea,#0c262b);z-index:0;isolation:isolate;font:inherit}
 .land{fill:light-dark(#fff,#1a3338);stroke:light-dark(#8fb0b3,#4a6c71);stroke-width:1}.bl{stroke:light-dark(#b9cfd0,#35565b);stroke-width:1;fill:none}
 .leaflet-tooltip.ct{background:none;border:0;box-shadow:none;color:var(--ink);font-size:13px;padding:0 0 0 2px}.leaflet-tooltip.ct::before{display:none}
@@ -80,6 +80,7 @@ section,.mapw,.top{scroll-margin-top:52px}
 .plans{display:grid;gap:12px;margin-top:14px}.plans article{border:1px solid var(--line);border-radius:10px;padding:12px 14px}.plans article.on{border:2px solid var(--hot);padding:11px 13px}
 .plans h3{font-size:17px;margin:0 0 4px}.plans p{margin:0 0 8px}.plans ol{margin:0 0 8px;padding-left:1.4em}.plans .go{display:flex;gap:8px;flex-wrap:wrap}
 .plans a,.plans .go button{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none}.plans .go button{background:var(--deep);color:#fff;border-color:var(--deep)}
+.plans a.nav1{background:#c2330f;border-color:#c2330f;color:#fff;font-weight:700}
 .wide{grid-column:1/-1}
 #fc{width:100%;border-collapse:separate;border-spacing:2px;table-layout:fixed}#fc th{font-size:13px;font-weight:400;color:var(--sub);padding:0}#fc th:first-child{width:46px;text-align:left;white-space:nowrap}
 #fc td{padding:0}#fc button{width:100%;min-height:38px;padding:0;border:0;border-radius:4px;font-size:13px;white-space:nowrap;font-weight:700;background:light-dark(#e6eeed,#17343a);color:var(--sub)}
@@ -87,12 +88,12 @@ section,.mapw,.top{scroll-margin-top:52px}
 .fch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.fch h2{flex:1 1 200px;margin:0}
 </style>
 <nav class="tabs" id="tabs"><button data-t=".top">盤</button><button data-t="#mapw">地図</button><button data-t="#route">移動案</button><button data-t="#fcs">予報</button><button data-t="#sets">設定</button></nav>
-<style>.first{background:light-dark(#e3f0ee,#12333a)}.first .w{display:grid;gap:10px;padding-block:16px}.first p{margin:0}.first div div{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.first label{font-size:14px;display:grid;gap:4px}.first input,.first select{background:var(--bg);width:130px;font-size:16px}.first button{background:var(--deep);color:#fff}</style>
-<section class="first" id="first" hidden><div class="w"><p><b>はじめに、生まれ年と性別を入れてください。</b>本命星を決めるために使い、この端末の中にだけ残ります（生まれ年そのものは保存しません）。1月1日から立春（2月4日ごろ）の前までに生まれた人は、前の年を入れます。</p><div><label>生まれ年（西暦）<input id="born" type="number" inputmode="numeric" min="1900" max="2100" placeholder="例 1990"></label><label>性別<select id="sex1"><option value="m">男性</option><option value="f">女性</option></select></label><button id="ok1">決定</button></div><p id="msg1" role="status"></p></div></section>
+<style>.first{background:light-dark(#e3f0ee,#12333a)}.first .w{padding-block:16px}.first .bd{margin:0;border:0;padding:0}</style>
+<section class="first" id="first" hidden><div class="w"></div></section>
 <div class="mapw" id="mapw"><div class="w">
 <div class="od"><label>出発地<input id="from" list="pl" autocomplete="off"></label><label>目的地<input id="to" list="pl" autocomplete="off"></label></div><datalist id="pl"></datalist>
 <div class="tap"><button id="tapto" aria-pressed="true">地図をタップ＝目的地</button><button id="tapfrom" aria-pressed="false">タップ＝出発地</button><button id="gps" hidden>現在地から</button></div>
-<p class="note" id="mmsg" role="status" style="margin:0"></p></div>
+<p class="note" style="margin:0">市区町村、住所、緯度・経度、Googleマップの共有リンクを入れられます。ホーム画面に追加してあれば、Googleマップの「共有」から直接この方位盤へ送れます（Android）。</p><div class="tap" id="cand"></div><p class="note" id="mmsg" role="status" style="margin:0;color:var(--ink)"></p></div>
 <div style="position:relative"><div id="map"></div><div class="mt" id="mt"></div></div></div>
 <main><div class="w">
 <section id="route" class="wide"><h2>移動案</h2><div class="opts">
@@ -101,14 +102,15 @@ section,.mapw,.top{scroll-margin-top:52px}
 <label>出発できる時間<select id="hours"><option value="6-22">6時〜22時</option><option value="8-18">8時〜18時</option><option value="17-24">17時〜24時</option><option value="0-24">終日</option></select></label>
 <label>経由地での滞在<select id="stay"><option value="60">1時間以上</option><option value="120">2時間以上</option><option value="600">1泊（10時間以上）</option></select></label></div>
 <div class="plans" id="plans"></div>
-<p class="note">方角は出発地と行き先を結ぶ直線で見ます。道路の曲がりは判定に入りません。経由案は、経由地に滞在した後、そこを新しい出発点として方角を取り直す「方違え」の考え方です。何時間の滞在で起点が替わるかは流派で違います。距離と所要は直線からの目安なので、出発前に経路を確認してください。</p></section>
+<p class="note">方角は出発地と行き先を結ぶ直線で見ます。道路の曲がりは判定に入りません。経由案は、経由地に滞在した後、そこを新しい出発点として方角を取り直す「方違え」の考え方です。何時間の滞在で起点が替わるかは流派で違います。距離と所要は直線からの目安なので、出発前に経路を確認してください。「道順を見る」「案内を始める」はGoogleマップを開きます。案内は、いまいる場所から始まります。</p></section>
 <section id="fcs" class="wide"><div class="fch"><h2 id="fct"></h2><button id="fcp">← 前の週</button><button id="fcn">次の週 →</button></div><table id="fc"></table><p class="note">数字は吉とする盤の数、「凶1」〜「凶3」は避ける方角とその順位です。上の列は、その時間帯が始まる時刻（約）。押すと盤と地図がその時間に変わります。</p></section>
 <style>#tiers{list-style:none;margin:0;padding:0}#tiers li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px 4px;border-top:1px solid var(--line)}#tiers li:last-child{border-bottom:1px solid var(--line)}#tiers li>b{font-size:18px}#tiers .x>b{color:#fff;background:#2b3b3f;border-radius:6px;text-align:center;align-self:start}#tiers li>span{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}#tiers small{flex-basis:100%;font-size:13px;color:var(--sub)}#tiers em{font-style:normal;color:var(--sub)}#tiers .hit{outline:2px solid var(--hot);border-radius:4px;padding:0 4px}</style>
 <section id="bad"><h2>凶の順位（この時間帯）</h2><ol id="tiers"></ol><p class="note">1〜3位の方角は暗く塗り、「最多」と移動案の候補から外します。4〜6位は外周の細い灰色の線だけで示します。死門は、より重い凶に隠れても分かるように、盤の上に名前と白い点線の枠を出します。枠で囲んだものが、いま針の指す方角の凶です。太陽の丸は、その時刻に太陽が見える方角で、吉凶の判定には使いません。順位は異なる占術を1本に並べた目安で、効き目の強さを測ったものではありません。</p></section>
 <section><h2>この方角を吉とする占術</h2><div class="rows" id="list"></div><p class="note">並びは冬至点からの近さ順で、円盤の外側の輪から同じ順。行を押すと、その輪だけを強調します。</p></section>
 <section><h2>重なりの多い時間帯（7日以内）</h2><div class="rows" id="soon"></div><p class="note">凶1〜3位の方角は除いています。時刻は選んだ経度の目安です。</p></section>
 <section><h2>この重なりは珍しいか</h2><div class="freq" id="freq"></div><p class="note">60年分から抜き出した時間帯のうち、凶1〜3位を除いたどこかの方角で、その数以上そろう割合です。占術どうしの重なり方は、偶然の予想と同じでした。数の多さは「当たりやすさ」を表しません。</p></section>
-<section id="sets"><h2>設定</h2><div class="set">
+<style>.bd{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:grid;gap:10px}.bd p{margin:0;font-size:15px}.bd [hidden]{display:none}.bd .r{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.bd label{font-size:14px;color:var(--sub);display:grid;gap:4px}.bd input,.bd select{background:var(--bg);color:var(--ink);font-size:16px}.bd #bY{width:104px}.bd button{background:var(--deep);color:#fff;border-color:var(--deep)}#bMsg{font-weight:700}#bMsg:empty{display:none}</style>
+<section id="sets"><h2>設定</h2><div id="bdhome"><div class="bd" id="bd"><p><b>生年月日から本命星を決める</b><br>九星の年は立春で替わります。立春は年によって2月3日〜5日の間で動くので、その年の立春の時刻を計算して判定します。</p><div class="r"><label>年（西暦）<input id="bY" type="number" inputmode="numeric" min="1900" max="2060" placeholder="1990" autocomplete="off"></label><label>月<select id="bM"></select></label><label>日<select id="bD"></select></label><label id="bTl" hidden>生まれた時刻<input id="bT" type="time"></label><label>性別<select id="bS"><option value="m">男性</option><option value="f">女性</option></select></label><button id="bOk">決定</button></div><p id="bMsg" role="status"></p><p class="note">生年月日は保存しません。残るのは本命星と性別だけで、この端末の中にだけ置きます。</p></div></div><div class="set">
 <label>北の基準<select id="north"><option value="both">真北と磁北の両方で吉</option><option value="true">真北</option><option value="mag">磁北</option></select></label>
 <label>年の切り替え<select id="year"><option value="toji">冬至点</option><option value="risshun">立春</option></select></label>
 <label>九星の反転<select id="flip"><option value="toji">冬至点・夏至点</option><option value="kosi">最寄りの甲子（一般の暦）</option></select></label>
@@ -181,6 +183,22 @@ const cache={};
 const maskOf=(m,g,off)=>cache[m+'|'+g+'|'+off]??=Uint8Array.from({length:NB},(_,i)=>{const a=i/2+.25+off;return m===1?Math.abs(mod(a-g[0]+180,360)-180)<7.5:g.includes(sector(a,m))});
 const lucky=(B,S)=>B.map(r=>{if(S.north==='true')return maskOf(r.m,r.g,0);const q=maskOf(r.m,r.g,+S.dec);if(S.north==='mag')return q;const p=maskOf(r.m,r.g,0);return p.map((v,i)=>v&q[i])});
 const tally=M=>{const t=new Uint8Array(NB);for(const m of M)for(let i=0;i<NB;i++)t[i]+=m[i];return t};
+// 立春の瞬間（日本時間の通日）と、生年月日からの本命星。t は時刻（0〜1、不明なら null）
+const risshun=y=>{let a=ord(y,2,1),b=ord(y,2,8);for(let i=0;i<45;i++){const m=(a+b)/2;if(mod(lonAt(m)-315+180,360)-180<0)a=m;else b=m}return b};
+const starOf=y=>wrap(1-(y-2026));
+function birth(y,m,d,t){const o=ord(y,m,d),c=ymd(o);if(c[0]!==y||c[1]!==m||c[2]!==d)return{err:'日付が正しくありません。'};
+ const R=risshun(y),w=12/1440,near=o<R+w&&o+1>R-w;if(near&&t===null)return{need:1,R};
+ const x=near?o+t:o+.5,Y=x>=R?y:y-1;return{y:Y,star:starOf(Y),R,edge:near&&Math.abs(x-R)<w}}
+// Googleマップのリンク・座標の読み取り
+const okLL=(a,b)=>a>=20&&a<=46.5&&b>=122&&b<=154.5;
+function readPlace(t){t=String(t).trim();const url=t.match(/https?:\/\/[^\s"'<>]+/)?.[0];let n='',p=null;const num='(-?\\d{1,3}(?:\\.\\d+)?)';
+ const pick=(a,b)=>{a=+a;b=+b;return okLL(a,b)?{lat:a,lng:b}:null};
+ if(url){let u=url;try{u=decodeURIComponent(url.replace(/\+/g,' '))}catch{}
+  const q=[...u.matchAll(new RegExp('!3d'+num+'!4d'+num,'g'))].at(-1)||u.match(new RegExp('[?&](?:q|query|ll|destination|daddr)=(?:loc:)?'+num+',\\s*'+num))||u.match(new RegExp('/(?:search|place|dir)/(?:[^/]*/)?'+num+',\\s*'+num))||u.match(new RegExp('@'+num+','+num));
+  if(q)p=pick(q[1],q[2]);n=(u.match(/\/maps\/place\/([^/@]+)/)?.[1]||u.match(/[?&](?:q|query|destination)=([^&]+)/)?.[1]||'').trim();
+  const before=t.slice(0,t.indexOf(url)).split(/\n/).map(x=>x.trim()).filter(Boolean)[0];if(before)n=before;
+  if(/^-?[\d.]+\s*,/.test(n))n='';return{url,p,n}}
+ const c=t.match(/^\(?\s*(-?\d{1,2}\.\d{2,})\s*[,、\s]\s*(-?\d{1,3}\.\d{2,})\s*\)?$/);return{url:null,p:c?pick(c[1],c[2]):null,n:c?'':t}}
 // 凶方位の仕分け。r=順位 1〜6 / m=割り方 / g=方位
 const USE={day:{n:'日帰り・外出',k:['日','時'],q:1,t:1},trip:{n:'泊まりの旅行',k:['月','日'],q:1,t:0},move:{n:'引っ越し',k:['年','月'],q:0,t:0}};
 function bads(o,s,x,S){
@@ -306,10 +324,11 @@ function plan(){const O=G.from,D=G.to,d=dist(O,D),b=brg(O,D),n0=nowX(),end=n0+ +
     const g=Math.min(q1,q2)*10+q1+q2-((d1+d2)/d-1)*8-(t-ready)*6-(s.t-n0)*.15;if(!k||g>k.g)k={g,dd:best[Math.floor(s.t)],legs:[{from:O,to:w,b:b1,d:d1,q:q1,s,t:s.t,e:s.e},{from:w,to:D,b:b2,d:d2,q:q2,s:z,t,e:z.e}]}}});
   if(k)via.push(k)}
  via.sort((x,y)=>y.g-x.g);plans.push(...via.slice(0,3));listPlans(d,b,top,via.length)}
+const gnav=l=>'https://www.google.com/maps/dir/?'+new URLSearchParams({api:1,destination:l.to.lat+','+l.to.lng,travelmode:{car:'driving',walk:'walking'}[G.mode],dir_action:'navigate'});
 const gmap=l=>'https://www.google.com/maps/dir/?'+new URLSearchParams({api:1,origin:l.from.lat+','+l.from.lng,destination:l.to.lat+','+l.to.lng,travelmode:{car:'driving',train:'transit',walk:'walking'}[G.mode]});
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function listPlans(d,b,top,nv){const ln=l=>`${when(l.t)}〜${hm(l.e)} に出発`,meta=l=>{const X=badsAt(l.s.u,l.b);return`${dn(l.b)}・約${km(l.d*1.3)}km・${mins(trip(l.d))}${X.length?`<br>注意：${[...new Set(X.map(q=>`${q.n}（${q.r}位）`))].join('、')}`:'<br>凶なし'}`};
- $('plans').innerHTML=`<p>${esc(G.from.n)}から見た${esc(G.to.n)}は <b>${dn(b)}</b>、直線で${km(d)}km。</p>`+(plans.length?plans.map((p,i)=>`<article class="${i===sel?'on':''}"><h3>${p.legs[1]?`${esc(p.legs[0].to.n)}を経由・どちらも吉${Math.min(p.legs[0].q,p.legs[1].q)}盤以上`:`直行・吉${p.legs[0].q}盤`}</h3>${p.legs[1]?`<ol>${p.legs.map(l=>`<li>${ln(l)}、${esc(l.to.n)}へ（吉${l.q}盤）<br><small>${meta(l)}</small></li>`).join('')}</ol><p><small>この日の直行は${p.dd<0?'凶3位以内の方角だけ':`吉${p.dd}盤まで`}</small></p>`:`<p>${ln(p.legs[0])}<br><small>${meta(p.legs[0])}</small></p>`}<div class="go">${p.legs.map((l,j)=>`<button data-i="${i}" data-j="${j}">${p.legs[1]?`${j+1}区間目を`:''}地図で見る</button>`).join('')}${p.legs.map((l,j)=>`<a href="${gmap(l).replace(/&/g,'&amp;')}" target="_blank" rel="noopener">${p.legs[1]?`${j+1}区間目の`:''}道順（Googleマップ）</a>`).join('')}</div></article>`).join(''):'<p>この期間と時間帯には、勧められる時間がありません（吉がないか、凶3位以内の方角です）。期間か時間を広げてください。</p>')
+ $('plans').innerHTML=`<p>${esc(G.from.n)}から見た${esc(G.to.n)}は <b>${dn(b)}</b>、直線で${km(d)}km。</p>`+(plans.length?plans.map((p,i)=>`<article class="${i===sel?'on':''}"><h3>${p.legs[1]?`${esc(p.legs[0].to.n)}を経由・どちらも吉${Math.min(p.legs[0].q,p.legs[1].q)}盤以上`:`直行・吉${p.legs[0].q}盤`}</h3>${p.legs[1]?`<ol>${p.legs.map(l=>`<li>${ln(l)}、${esc(l.to.n)}へ（吉${l.q}盤）<br><small>${meta(l)}</small></li>`).join('')}</ol><p><small>この日の直行は${p.dd<0?'凶3位以内の方角だけ':`吉${p.dd}盤まで`}</small></p>`:`<p>${ln(p.legs[0])}<br><small>${meta(p.legs[0])}</small></p>`}<div class="go">${p.legs.map((l,j)=>`<button data-i="${i}" data-j="${j}">${p.legs[1]?`${j+1}区間目を`:''}地図で見る</button>`).join('')}${p.legs.map((l,j)=>`<a href="${gmap(l).replace(/&/g,'&amp;')}" target="_blank" rel="noopener">${p.legs[1]?`${j+1}区間目の`:''}道順を見る</a>${G.mode==='train'?'':`<a class="nav1" href="${gnav(l).replace(/&/g,'&amp;')}" target="_blank" rel="noopener">${p.legs[1]?`${j+1}区間目の`:''}案内を始める</a>`}`).join('')}</div></article>`).join(''):'<p>この期間と時間帯には、勧められる時間がありません（吉がないか、凶3位以内の方角です）。期間か時間を広げてください。</p>')
  +(nv?'':`<p class="note">直行より吉が増える経由地（両区間とも4盤以上）は、この条件では見つかりませんでした。</p>`)}
 // ---- 予報 ----
 function fcast(){const base=Math.floor(nowX())+week*7;let h='<tr><th></th>';for(let s=0;s<12;s++)h+=`<th>${Math.round(mod((span([base,s])[0]-base)*24,24))%24}</th>`;h+='</tr>';
@@ -336,7 +355,7 @@ function draw(){if(!v)return;$('mt').textContent=`${day(v.a)}${hm(v.a)}〜${hm(v
  for(const[a,b,t]of runs(j=>okT(v,j)))if(t>2)L.polygon(fan(a,b),opt('#ff5a36',t>4?.55:t>3?.36:.16)).addTo(over);
  for(const[a,b,w]of runs(j=>ng(v,j)?v.W[j]:0))if(w)L.polygon(fan(a,b),opt('#030c0f',[0,.66,.5,.34][w])).addTo(over);
  const legs=plans[sel]?plans[sel].legs:[f];legs.forEach((l,j)=>{const act=!plans[sel]||j===leg;L.polyline(line(l.from,l.to),{color:'#fff',weight:act?8:5,opacity:.9,interactive:false}).addTo(over);L.polyline(line(l.from,l.to),{color:'#0e3b43',weight:act?4:2.5,dashArray:act?null:'6 6',interactive:false}).addTo(over)});
- const pin=(p,t)=>L.marker([p.lat,p.lng],{interactive:false,icon:L.divIcon({className:'',html:`<div class="tag" style="transform:translate(-50%,-135%)">${esc(t)}</div>`,iconSize:[0,0]})}).addTo(over)&&L.circleMarker([p.lat,p.lng],{radius:7,color:'#fff',weight:3,fillColor:'#0e3b43',fillOpacity:1,interactive:false}).addTo(over);
+ const pin=(p,t)=>(t=t.length>14?t.slice(0,13)+'…':t,L.marker([p.lat,p.lng],{interactive:false,icon:L.divIcon({className:'',html:`<div class="tag" style="transform:translate(-50%,-135%)">${esc(t)}</div>`,iconSize:[0,0]})}).addTo(over)&&L.circleMarker([p.lat,p.lng],{radius:7,color:'#fff',weight:3,fillColor:'#0e3b43',fillOpacity:1,interactive:false}).addTo(over));
  const sm=v.R.find(q=>q.n==='死門'),same=sm&&bd&&bd.n!=='死門'&&Math.abs(gap(sm.g[0]*45,(bd.a+bd.b)/2))<40;if(bd)tag(`凶${bd.w}位・${bd.n}${same?'＋死門':''}`,(bd.a+bd.b)/2,'n');if(sm&&!same&&bd?.n!=='死門')tag('凶2位・死門',sm.g[0]*45,'n');if(k)tag(`吉・最多の${k.t}盤`,(k.a+k.b)/2,'y');
  pin(legs[0].from,'出発');if(legs[1])pin(legs[0].to,'経由 '+legs[0].to.n);pin(legs.at(-1).to,G.to.n)}
 const saveG=()=>{try{localStorage.setItem('houi-pub-map',JSON.stringify(G))}catch{}};
@@ -344,8 +363,26 @@ function setPt(w,p){G[w]=p;saveG();syncG();$('mmsg').textContent=`${w==='to'?'�
  if(w==='from'){$('lng').value=S.lng=String(p.lng.toFixed(2));memo.clear();save();cur=fromX(v.x)}
  plan();bear=Math.round(brg(G.from,G.to))%360;show();drawF();fit()}
 const syncG=()=>{for(const k of['mode','days','hours','stay'])$(k).value=G[k];$('from').value=G.from.n;$('to').value=G.to.n};
-const find=q=>{q=q.trim().replace(/\s+/g,' ');if(!q)return null;const A=GEO.places;return A.find(p=>pname(p)===q)||A.find(p=>p[1]===q)||A.find(p=>p[1].startsWith(q))||A.find(p=>pname(p).includes(q))};
-for(const w of['from','to'])$(w).onchange=e=>{const t=e.target.value;if(t===G[w].n)return;const p=find(t);if(p)setPt(w,pt(p));else{$('mmsg').textContent=`「${t}」は見つかりません。市区町村名で入れるか、地図をタップしてください。`;e.target.value=G[w].n}};
+const find=(q,loose)=>{q=q.trim().replace(/\s+/g,' ');if(!q)return null;const A=GEO.places;return A.find(p=>pname(p)===q)||A.find(p=>p[1]===q)||(loose?A.find(p=>p[1].startsWith(q))||A.find(p=>pname(p).includes(q)):null)};
+const jget=async(u,ms=8000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}};
+// 住所・施設名 → 座標（国土地理院の住所検索）
+const geocode=async q=>(await jget('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(q))).map(x=>({n:x.properties.title,lat:+(+x.geometry.coordinates[1]).toFixed(5),lng:+(+x.geometry.coordinates[0]).toFixed(5)})).filter(x=>okLL(x.lat,x.lng));
+const gsearch=q=>'https://www.google.com/maps/search/?'+new URLSearchParams({api:1,query:q});
+let ask=0;
+async function take(w,text){const id=++ask,lab=w==='to'?'目的地':'出発地',say=t=>{if(id===ask)$('mmsg').textContent=t};$('cand').innerHTML='';
+ const set=p=>{if(id!==ask)return;$('cand').innerHTML='';setPt(w,{...p,n:(p.n||'指定した地点').slice(0,40)})};
+ const ex=find(text);if(ex)return set(pt(ex));
+ let g=readPlace(text);if(g.p)return set({...g.p,n:g.n});
+ if(g.url){say('リンクの場所を確認しています…');
+  if(/^https:\/\/(maps\.app\.goo\.gl|goo\.gl)\//.test(g.url)&&!window.claude)try{const a=await jget('resolve?u='+encodeURIComponent(g.url)),h=readPlace(a.url||'');if(id!==ask)return;if(h.p)return set({...h.p,n:g.n||h.n});g={...g,n:h.n||g.n}}catch{}
+  if(!g.n){say('このリンクからは場所を読み取れませんでした。Googleマップで地点を長押しして、出てきた緯度・経度を貼ってください。');$(w).value=G[w].n;return}}
+ const q=g.n.replace(/^(〒?\d{3}-?\d{4}\s*)/,'').replace(/日本、\s*/,'').replace(/〒\d{3}-?\d{4}\s*/,'').trim();
+ if(!window.claude)try{say(`「${q.slice(0,30)}」を探しています…`);let L=await geocode(q);const ad=q.match(/(東京都|北海道|(?:京都|大阪)府|.{2,3}県).+/)?.[0];if(!L.length&&ad&&ad!==q)L=await geocode(ad.split(/\s/)[0]);if(id!==ask)return;
+  if(L.length===1)return set({...L[0],n:g.url?g.n:L[0].n});
+  if(L.length){$('cand').innerHTML=L.slice(0,6).map((x,i)=>`<button data-c="${i}">${esc(x.n)}</button>`).join('');$('cand').onclick=e=>{const b=e.target.closest('button');if(b)set(L[+b.dataset.c])};say(`${lab}の候補が${L.length}件あります。選んでください。`);$(w).value=G[w].n;return}}catch{}
+ const lo=find(q,1);if(lo)return set(pt(lo));
+ if(id!==ask)return;say(`「${q.slice(0,30)}」は見つかりませんでした。Googleマップで探して、共有リンクか緯度・経度を貼ってください。`);$('cand').innerHTML=`<a href="${esc(gsearch(q))}" target="_blank" rel="noopener">Googleマップで探す</a>`;$(w).value=G[w].n}
+for(const w of['from','to'])$(w).onchange=e=>{const t=e.target.value.trim();if(t&&t!==G[w].n)take(w,t);else e.target.value=G[w].n};
 for(const w of['from','to'])$(w).onfocus=e=>e.target.select();
 const setTap=w=>{tap=w;$('tapto').setAttribute('aria-pressed',w==='to');$('tapfrom').setAttribute('aria-pressed',w==='from')};$('tapto').onclick=()=>setTap('to');$('tapfrom').onclick=()=>setTap('from');
 if(!window.claude&&window.isSecureContext&&navigator.geolocation){$('gps').hidden=false;$('gps').onclick=()=>{$('mmsg').textContent='現在地を確認しています…';navigator.geolocation.getCurrentPosition(g=>setPt('from',{n:'現在地',lat:g.coords.latitude,lng:g.coords.longitude}),()=>$('mmsg').textContent='現在地を取得できませんでした。端末の位置情報の許可を確認してください。',{enableHighAccuracy:true,timeout:15000})}}
@@ -356,11 +393,19 @@ $('plans').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=+b.da
 $('fcp').onclick=()=>{week=Math.max(0,week-1);fcast()};$('fcn').onclick=()=>{week++;fcast()};
 $('fc').onclick=e=>{const b=e.target.closest('button');if(b)go([+b.dataset.o,+b.dataset.s])};
 $('pl').innerHTML=GEO.places.map(p=>`<option value="${esc(pname(p))}">`).join('');
-// 初回の案内（生まれ年から本命星を出す。年そのものは保存しない）
+// ---- 生年月日 ----
+$('bM').innerHTML=Array.from({length:12},(_,i)=>`<option>${i+1}</option>`).join('');$('bD').innerHTML=Array.from({length:31},(_,i)=>`<option>${i+1}</option>`).join('');
+const hideT=()=>{$('bTl').hidden=true;$('bT').value='';$('bMsg').textContent=''};for(const k of['bY','bM','bD'])$(k).oninput=hideT;
+const rtxt=R=>{const[y,m,d]=ymd(Math.floor(R));return`${y}年の立春は${m}月${d}日${hm(R)}ごろ`};
+$('bOk').onclick=()=>{const y=+$('bY').value,t=$('bT').value.match(/(\d+):(\d+)/);if(!(Number.isInteger(y)&&y>=1900&&y<=2060)){$('bMsg').textContent='年を西暦4けたで入れてください。';return}
+ const b=birth(y,+$('bM').value,+$('bD').value,t?(+t[1]+t[2]/60)/24:null);if(b.err){$('bMsg').textContent=b.err;return}
+ if(b.need){$('bTl').hidden=false;$('bMsg').textContent=`${rtxt(b.R)}です。この日は時刻で年が分かれるので、生まれた時刻を入れて、もう一度「決定」を押してください。`;return}
+ S.star=String(b.star);S.sex=$('bS').value;$('star').value=S.star;$('sex').value=S.sex;memo.clear();save();show();later();
+ $('bMsg').textContent=`${SN[b.star-1]}です（${b.y}年生まれの扱い。${rtxt(b.R)}）。${b.edge?'立春の時刻とほぼ同じなので、暦の時刻でも確かめてください。':''}`;done&&done()};
+// 初回だけ、生年月日の欄を上に出す
 let seen=null;try{seen=localStorage.getItem('houi-pub')}catch{}
-$('first').hidden=!!seen;
-$('ok1').onclick=()=>{const y=+$('born').value;if(!(Number.isInteger(y)&&y>=1900&&y<=2100)){$('msg1').textContent='西暦4けたで入れてください。';return}
- S.star=String(wrap(1-(y-2026)));S.sex=$('sex1').value;$('star').value=S.star;$('sex').value=S.sex;$('born').value='';memo.clear();save();show();later();$('first').hidden=true};
+if(!seen){$('first').firstElementChild.append($('bd'));$('first').hidden=false}
+let done=()=>{if($('first').hidden)return;setTimeout(()=>{$('bdhome').append($('bd'));$('first').hidden=true},4000)};
 let F=null;
 function freq(){const H=Array(9).fill(0);let n=0;let R=1;const rnd=()=>(R=R*48271%2147483647)/2147483647;for(let i=0;i<4000;i++){const o=ord(2000,1,1)+Math.floor(rnd()*21915),s=Math.floor(rnd()*12),B=boards(o,s,o+(s?s/12:1/48),S);const T=tally(lucky(B,S)),W=worst(bads(o,s,o+(s?s/12:1/48),S),S);let m=0;for(let j=0;j<NB;j++)if(T[j]>m&&!(W[j]>0&&W[j]<4))m=T[j];H[m]++;n++}
  F=[3,4,5,6].map(k=>[k,H.slice(k).reduce((a,b)=>a+b)/n*100]);drawF()}
@@ -377,8 +422,10 @@ $('dial').onpointerdown=e=>{touch(e);$('dial').setPointerCapture(e.pointerId)};$
 $('list').onclick=e=>{const b=e.target.closest('button');if(b){const n=b.dataset.n;hi=hi===n?null:n;dial();read();$('list').querySelector(`[data-n="${n}"]`).focus()}};
 KEYS.forEach(k=>$(k).onchange=e=>{const el=e.target;if(el.type==='number'&&(el.value===''||!el.checkValidity())){el.value=S[k];return}const x=v.x;S[k]=el.value;memo.clear();save();if(k==='lng')cur=fromX(x);show();later()});
 const start=d=>{try{Object.assign(S,JSON.parse(localStorage.getItem('houi-pub')||'{}'))}catch{}
- if(d?.S){Object.assign(S,d.S);bear=d.bear;hi=d.hi}KEYS.forEach(k=>$(k).value=S[k]);try{Object.assign(G,JSON.parse(localStorage.getItem('houi-pub-map')||'{}'))}catch{}if(d?.G)Object.assign(G,d.G);syncG();cur=d?.cur||fromX(nowX());
- if(!d?.S){const k=topArc(at(cur));if(k)bear=Math.round(mod((k.a+k.b)/2,360))%360}initMap();show();later()};
+ if(d?.S){Object.assign(S,d.S);bear=d.bear;hi=d.hi}KEYS.forEach(k=>$(k).value=S[k]);$('bS').value=S.sex;try{Object.assign(G,JSON.parse(localStorage.getItem('houi-pub-map')||'{}'))}catch{}if(d?.G)Object.assign(G,d.G);syncG();cur=d?.cur||fromX(nowX());
+ if(!d?.S){const k=topArc(at(cur));if(k)bear=Math.round(mod((k.a+k.b)/2,360))%360}initMap();show();later();
+ // Googleマップの「共有」から開いた時は、その場所を目的地にする
+ const q=new URLSearchParams(location.search),sh=['title','text','url'].map(k=>q.get(k)).filter(Boolean).join('\n');if(sh){history.replaceState(null,'',location.pathname);take('to',sh);jump('#mapw')}};
 window.claude?.hot?.snapshot?.(()=>({S:{...S},G:{...G},cur,bear,hi}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
