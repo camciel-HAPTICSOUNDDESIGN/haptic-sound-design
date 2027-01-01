@@ -1,0 +1,206 @@
+/* HAPTIC SOUND DESIGN — 動き（メニューの幕・見出し・作品を開く・ページの幕）
+   GSAP が読み込めなかったとき・「視差効果を減らす」設定のときは、動きなしで同じ操作ができます。 */
+(function () {
+  'use strict';
+  var doc = document, root = doc.documentElement, body = doc.body;
+  var header = doc.getElementById('site-header');
+  if (!header) return;
+  root.classList.add('js-motion');
+
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var G = window.gsap;
+  var anim = !!G && !reduce;
+  if (anim && window.ScrollTrigger) G.registerPlugin(ScrollTrigger);
+  var IO = 'power4.inOut';
+
+  function $(s, r) { return (r || doc).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); }
+  function go(hash) {
+    var t = doc.querySelector(hash);
+    if (t) t.scrollIntoView({ behavior: 'auto', block: 'start' });
+    if (history.replaceState) history.replaceState(null, '', hash);
+  }
+
+  /* ───────── メニューの幕 ───────── */
+  var LABELS = { '#top': 'はじめに', '#about': 'レーベルについて', '#design': '音の設計', '#listen': '音楽を聴く', '#read': 'もっと知る', '#contact': 'お問い合わせ' };
+  var navLinks = $$('nav a', header);
+  var burger = doc.createElement('button');
+  burger.type = 'button'; burger.className = 'hsd-burger';
+  burger.setAttribute('aria-label', 'メニューを開く'); burger.setAttribute('aria-expanded', 'false'); burger.setAttribute('aria-controls', 'hsd-menu');
+  burger.innerHTML = '<span></span><span></span>';
+  header.appendChild(burger);
+
+  var menu = doc.createElement('nav');
+  menu.className = 'hsd-menu'; menu.id = 'hsd-menu'; menu.setAttribute('aria-label', 'サイト内メニュー'); menu.setAttribute('aria-hidden', 'true');
+  var items = [{ href: '#top', text: 'Top' }].concat(navLinks.map(function (a) { return { href: a.getAttribute('href'), text: a.textContent.trim() }; }));
+  menu.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#1E2430" d="M0,0 H100 V0 Q50,0 0,0 Z"/></svg><ul>' +
+    items.map(function (it) { return '<li><a href="' + it.href + '"><span>' + it.text + '</span><small>' + (LABELS[it.href] || '') + '</small></a></li>'; }).join('') + '</ul>';
+  header.parentNode.insertBefore(menu, header.nextSibling);
+  var mPath = $('path', menu), mLinks = $$('a', menu);
+  var M = { closed: 'M0,0 H100 V0 Q50,0 0,0 Z', mid: 'M0,0 H100 V50 Q50,100 0,50 Z', full: 'M0,0 H100 V100 Q50,100 0,100 Z', up: 'M0,0 H100 V0 Q50,-40 0,0 Z' };
+  var isOpen = false, busy = false;
+
+  function setMenuA11y(o) {
+    menu.setAttribute('aria-hidden', o ? 'false' : 'true');
+    burger.setAttribute('aria-expanded', o ? 'true' : 'false');
+    burger.setAttribute('aria-label', o ? 'メニューを閉じる' : 'メニューを開く');
+  }
+  function openMenu() {
+    if (busy || isOpen) return; busy = true; isOpen = true;
+    body.classList.add('is-open'); menu.classList.add('is-live'); setMenuA11y(true);
+    if (!anim) { mPath.setAttribute('d', M.full); busy = false; mLinks[0].focus(); return; }
+    G.timeline({ onComplete: function () { busy = false; mLinks[0].focus({ preventScroll: true }); } })
+      .set(mPath, { attr: { d: M.closed } })
+      .to(mPath, { attr: { d: M.mid }, duration: .45, ease: 'power2.in' })
+      .to(mPath, { attr: { d: M.full }, duration: .45, ease: 'power2.out' })
+      .fromTo(mLinks, { yPercent: 120 }, { yPercent: 0, duration: .9, ease: 'power4.out', stagger: .07 }, '-=.25');
+  }
+  function closeMenu(after) {
+    if (busy || !isOpen) return; busy = true; isOpen = false;
+    body.classList.remove('is-open'); setMenuA11y(false);
+    function done() { menu.classList.remove('is-live'); busy = false; if (after) after(); }
+    if (!anim) { mPath.setAttribute('d', M.closed); done(); return; }
+    G.timeline({ onComplete: done })
+      .to(mLinks, { yPercent: -120, duration: .5, ease: 'power3.in', stagger: .04 })
+      .to(mPath, { attr: { d: M.mid }, duration: .4, ease: 'power2.in' }, '-=.15')
+      .to(mPath, { attr: { d: M.up }, duration: .4, ease: 'power2.out' })
+      .set(mPath, { attr: { d: M.closed } });
+  }
+  burger.addEventListener('click', function () { isOpen ? closeMenu() : openMenu(); });
+  mLinks.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault(); var h = a.getAttribute('href');
+      closeMenu(function () { var t = doc.querySelector(h); if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); if (history.replaceState) history.replaceState(null, '', h); });
+    });
+  });
+
+  /* ───────── ページの幕（ヒーローのボタン） ───────── */
+  var curtain = doc.createElement('div');
+  curtain.className = 'hsd-curtain'; curtain.setAttribute('aria-hidden', 'true');
+  curtain.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="#4A5A78" d="M0,100 H100 V100 Q50,100 0,100 Z"/></svg>';
+  body.appendChild(curtain);
+  var cPath = $('path', curtain);
+  $$('#top a[href^="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault(); var h = a.getAttribute('href');
+      if (!anim) { go(h); return; }
+      G.timeline()
+        .set(cPath, { attr: { d: 'M0,100 H100 V100 Q50,100 0,100 Z' } })
+        .to(cPath, { attr: { d: 'M0,100 H100 V50 Q50,0 0,50 Z' }, duration: .45, ease: 'power2.in' })
+        .to(cPath, { attr: { d: 'M0,100 H100 V0 Q50,0 0,0 Z' }, duration: .35, ease: 'power2.out', onComplete: function () { go(h); if (window.ScrollTrigger) ScrollTrigger.refresh(); } })
+        .to(cPath, { attr: { d: 'M0,100 H100 V0 Q50,60 0,0 Z' }, duration: .4, ease: 'power2.in', delay: .1 })
+        .to(cPath, { attr: { d: 'M0,100 H100 V100 Q50,100 0,100 Z' }, duration: .4, ease: 'power2.out' });
+    });
+  });
+
+  /* ───────── 見出しが1行ずつ出る ───────── */
+  function splitLines(el) {
+    if (el.dataset.hsdSplit) return; el.dataset.hsdSplit = '1';
+    el.innerHTML = el.innerHTML.split(/<br\s*\/?>/i).map(function (p) { return '<span class="hsd-line"><span>' + p + '</span></span>'; }).join('');
+  }
+  if (anim) {
+    var h1 = $('#top h1');
+    if (h1) {
+      splitLines(h1);
+      G.from($$('.hsd-line>span', h1), { yPercent: 110, duration: 1.2, ease: 'power4.out', stagger: .09, delay: .15 });
+      var bar = h1.nextElementSibling;
+      if (bar && bar.getAttribute('aria-hidden') === 'true') G.from(bar, { scaleX: 0, transformOrigin: 'left', duration: 1.2, ease: IO, delay: .45 });
+    }
+    if (window.ScrollTrigger) {
+      $$('section h2, footer h2').forEach(function (h) {
+        if (h.closest('template') || h.closest('.hsd-detail')) return;
+        splitLines(h);
+        var eyebrow = h.previousElementSibling && h.previousElementSibling.tagName === 'P' ? h.previousElementSibling : null;
+        var tl = G.timeline({ scrollTrigger: { trigger: h, start: 'top 85%' } });
+        if (eyebrow) tl.from(eyebrow, { y: 14, opacity: 0, duration: .8, ease: 'power3.out' });
+        tl.from($$('.hsd-line>span', h), { yPercent: 110, duration: 1.1, ease: 'power4.out', stagger: .07 }, eyebrow ? '<.1' : 0);
+      });
+    }
+  }
+
+  /* ───────── 作品を開く ───────── */
+  var detail = doc.createElement('div');
+  detail.className = 'hsd-detail'; detail.setAttribute('role', 'dialog'); detail.setAttribute('aria-modal', 'true'); detail.setAttribute('aria-hidden', 'true'); detail.setAttribute('aria-label', '作品の詳細');
+  detail.innerHTML = '<div class="hsd-detail__inner"><div class="hsd-detail__slot"></div><div class="hsd-detail__text"></div></div>';
+  body.appendChild(detail);
+  var slot = $('.hsd-detail__slot', detail), textBox = $('.hsd-detail__text', detail);
+  var current = null, fly = null;
+
+  function openable(img) { return img.closest('#design article') || img.closest('#listen'); }
+  function contentFor(img) {
+    var art = img.closest('#design article');
+    var src = art ? img.nextElementSibling : ($('#listen img') === img ? img.previousElementSibling : null);
+    if (!src) return '';
+    var c = src.cloneNode(true);
+    $$('[id]', c).forEach(function (n) { n.removeAttribute('id'); });
+    $$('.hsd-line', c).forEach(function (n) { n.outerHTML = n.firstChild.innerHTML; });
+    return c.innerHTML;
+  }
+  function mark(img) {
+    if (img.dataset.hsdOpen) return; img.dataset.hsdOpen = '1';
+    img.classList.add('hsd-open'); img.setAttribute('tabindex', '0'); img.setAttribute('role', 'button');
+    img.setAttribute('aria-label', (img.alt || '画像') + '（押すと詳しく開きます）');
+  }
+  function markAll() { $$('#design article > img, #listen img').forEach(mark); }
+  markAll();
+  var d02 = doc.getElementById('design-02');
+  if (d02 && window.MutationObserver) new MutationObserver(markAll).observe(d02, { childList: true });
+
+  function r(el) { return el.getBoundingClientRect(); }
+  function place(el, b) { el.style.left = b.left + 'px'; el.style.top = b.top + 'px'; el.style.width = b.width + 'px'; el.style.height = b.height + 'px'; }
+  function lockScroll(on) { root.style.overflow = on ? 'hidden' : ''; }
+
+  function openDetail(img) {
+    if (current || fly) return;
+    if (isOpen) return;
+    current = img;
+    slot.style.aspectRatio = (img.getAttribute('width') && img.getAttribute('height')) ? (img.getAttribute('width') + ' / ' + img.getAttribute('height')) : '1 / 1';
+    slot.innerHTML = '';
+    textBox.innerHTML = contentFor(img) + '<button type="button" class="hsd-detail__close">← もどる</button>';
+    var texts = $$(':scope > *', textBox);
+    $('.hsd-detail__close', textBox).addEventListener('click', closeDetail);
+    detail.scrollTop = 0; detail.classList.add('is-live'); detail.setAttribute('aria-hidden', 'false');
+    body.classList.add('is-detail'); lockScroll(true);
+    var from = r(img), to = r(slot);
+    fly = img.cloneNode(); fly.removeAttribute('style'); fly.removeAttribute('loading'); fly.className = 'hsd-fly'; fly.alt = '';
+    place(fly, from); body.appendChild(fly); img.style.visibility = 'hidden';
+    function settle() {
+      var still = fly.cloneNode(); still.className = ''; still.removeAttribute('style'); still.alt = img.alt;
+      slot.appendChild(still); fly.remove(); fly = null;
+      $('.hsd-detail__close', textBox).focus({ preventScroll: true });
+    }
+    if (!anim) { texts.forEach(function (t) { t.style.opacity = 1; }); settle(); return; }
+    G.set(detail, { backgroundColor: 'rgba(244,242,236,0)' });
+    G.timeline({ onComplete: settle })
+      .to(detail, { backgroundColor: 'rgba(244,242,236,1)', duration: .6, ease: 'power2.out' }, 0)
+      .to(fly, { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 8, duration: 1.05, ease: IO }, 0)
+      .fromTo(texts, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8, ease: 'power3.out', stagger: .07 }, '-=.35');
+  }
+  function closeDetail() {
+    if (!current || fly) return;
+    var img = current, still = $('img', slot); if (!still) return;
+    var texts = $$(':scope > *', textBox);
+    var from = r(still), to = r(img);
+    fly = still.cloneNode(); fly.className = 'hsd-fly'; fly.alt = ''; place(fly, from); body.appendChild(fly); slot.innerHTML = '';
+    function done() {
+      img.style.visibility = ''; fly.remove(); fly = null;
+      detail.classList.remove('is-live'); detail.setAttribute('aria-hidden', 'true'); body.classList.remove('is-detail'); lockScroll(false);
+      textBox.innerHTML = ''; img.focus({ preventScroll: true }); current = null;
+    }
+    if (!anim) { done(); return; }
+    G.timeline({ onComplete: done })
+      .to(texts, { opacity: 0, y: -12, duration: .35, ease: 'power2.in', stagger: .03 })
+      .to(fly, { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 6, duration: .9, ease: IO }, '-=.1')
+      .to(detail, { backgroundColor: 'rgba(244,242,236,0)', duration: .5, ease: 'power2.in' }, '<.3');
+  }
+  doc.addEventListener('click', function (e) {
+    var img = e.target.closest && e.target.closest('img.hsd-open');
+    if (img && openable(img) && !detail.contains(img)) { e.preventDefault(); openDetail(img); }
+  });
+  doc.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('hsd-open') && !detail.contains(t)) { e.preventDefault(); openDetail(t); return; }
+    if (e.key !== 'Escape') return;
+    if (current) closeDetail(); else if (isOpen) closeMenu(function () { burger.focus(); });
+  });
+})();

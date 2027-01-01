@@ -1,0 +1,53 @@
+/* HAPTIC SOUND DESIGN — 動き（メニューの幕・見出し・作品を開く・ページの幕） */
+html.js-motion{scroll-padding-top:76px}
+
+/* ヘッダー：上に張りつく・すりガラス */
+html.js-motion #site-header{position:sticky!important;top:0;z-index:50;max-width:none!important;padding:14px clamp(20px,5vw,40px)!important;background:rgba(244,242,236,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .4s,color .4s}
+html.js-motion #site-header>nav{display:none!important}
+html.js-motion #site-header>a{position:relative;z-index:2}
+.is-open #site-header,.is-detail #site-header{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.is-open #site-header{color:#F4F2EC}
+.is-open #site-header>a{color:#F4F2EC}
+
+.hsd-burger{display:none;position:relative;z-index:2;width:48px;height:48px;place-items:center;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+html.js-motion .hsd-burger{display:grid}
+.hsd-burger span{position:absolute;left:10px;right:10px;height:1px;background:currentColor;transition:transform .5s cubic-bezier(.7,0,.2,1)}
+.hsd-burger span:nth-child(1){transform:translateY(-5px)}
+.hsd-burger span:nth-child(2){transform:translateY(5px)}
+.is-open .hsd-burger span:nth-child(1){transform:rotate(45deg)}
+.is-open .hsd-burger span:nth-child(2){transform:rotate(-45deg)}
+.hsd-burger:focus-visible,.hsd-menu a:focus-visible,.hsd-open:focus-visible,.hsd-detail__close:focus-visible{outline:2px solid #4A5A78;outline-offset:4px}
+
+/* メニューの幕 */
+.hsd-menu{position:fixed;inset:0;z-index:40;visibility:hidden;pointer-events:none}
+.hsd-menu.is-live{visibility:visible;pointer-events:auto}
+.hsd-menu svg{position:absolute;inset:0;width:100%;height:100%}
+.hsd-menu ul{position:relative;height:100%;margin:0;padding:0 clamp(28px,10vw,140px);list-style:none;display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1.4vw,14px);color:#F4F2EC}
+.hsd-menu li{overflow:hidden}
+.hsd-menu a{display:inline-flex;align-items:baseline;gap:18px;color:#F4F2EC;font-family:'Cormorant Garamond',serif;font-size:clamp(40px,8vw,84px);line-height:1.12;letter-spacing:.04em;will-change:transform}
+.hsd-menu a:hover{color:#B9C3D6}
+.hsd-menu small{font-family:'Zen Kaku Gothic New',sans-serif;font-size:13px;letter-spacing:.12em;opacity:.65}
+
+/* ページの幕 */
+.hsd-curtain{position:fixed;inset:0;z-index:60;pointer-events:none}
+.hsd-curtain svg{width:100%;height:100%;display:block}
+
+/* 見出しの行 */
+.hsd-line{display:block;overflow:hidden;padding-bottom:.06em}
+.hsd-line>span{display:inline-block;will-change:transform}
+
+/* 作品を開く */
+.hsd-open{cursor:zoom-in}
+.hsd-detail{position:fixed;inset:0;z-index:45;background:#F4F2EC;overflow:auto;visibility:hidden;color:#1E2430}
+.hsd-detail.is-live{visibility:visible}
+.hsd-detail__inner{max-width:1120px;margin:0 auto;padding:96px clamp(20px,5vw,32px) 80px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:clamp(28px,5vw,64px);align-items:start}
+.hsd-detail__slot{border-radius:8px;overflow:hidden;background:#EEEBE4}
+.hsd-detail__slot img{display:block;width:100%;height:100%;object-fit:cover}
+.hsd-detail__text{display:flex;flex-direction:column;gap:14px;align-self:center}
+.hsd-detail__text>*{opacity:0}
+.hsd-detail__text a{color:#1E2430!important;border-color:#1E2430!important}
+.hsd-detail__text p{color:#3A4252!important}
+.hsd-detail__close{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;margin-top:14px;min-height:44px;padding:0 22px;border:1px solid #1E2430;border-radius:999px;background:none;color:#1E2430;font:inherit;font-size:14px;cursor:pointer}
+.hsd-fly{position:fixed;z-index:46;margin:0;object-fit:cover;pointer-events:none;border-radius:6px}
+
+@media (prefers-reduced-motion: reduce){.hsd-burger span{transition:none}}

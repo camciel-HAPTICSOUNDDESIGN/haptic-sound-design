@@ -19,11 +19,12 @@ body{margin:0;background:#F4F2EC}
 a{color:#1E2430;text-decoration:none}a:hover{color:#4A5A78}
 </style>
 <style>html{scroll-behavior:smooth}img{max-width:100%;height:auto}</style>
+<link rel="stylesheet" href="assets/motion.css">
 </head>
 <body>
 <div style="background: #F4F2EC; color: #1E2430; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 16px; line-height: 1.9">
 
-<header style="max-width: 1120px; margin: 0 auto; padding: 24px clamp(20px, 5vw, 32px); display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center">
+<header id="site-header" style="max-width: 1120px; margin: 0 auto; padding: 24px clamp(20px, 5vw, 32px); display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center">
 <a href="#top" style="font-family: 'Cormorant Garamond', serif; font-size: 22px; letter-spacing: 0.18em">HAPTIC SOUND DESIGN</a>
 <nav style="display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 14px; letter-spacing: 0.08em">
 <a href="#about">About</a>
@@ -229,5 +230,8 @@ a{color:#1E2430;text-decoration:none}a:hover{color:#4A5A78}
   if (tpl && box) box.innerHTML = tpl.innerHTML;
 })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="assets/motion.js" defer></script>
 </body>
 </html>
