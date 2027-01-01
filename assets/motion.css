@@ -78,3 +78,8 @@ html.js-motion body>div{position:relative}
   .hsd-caret{display:none}
   .hsd-orb{display:none}
 }
+
+/* 布の質感：明るい欄はフランネル、紺の欄はパイル（ベロア）風 */
+body>div{background-image:url(textures/flannel.svg)!important;background-size:320px 320px!important}
+#about,#contact,#design article{background-image:url(textures/flannel.svg)!important;background-size:320px 320px!important}
+#listen{background-image:url(textures/pile.svg)!important;background-size:300px 300px!important}
