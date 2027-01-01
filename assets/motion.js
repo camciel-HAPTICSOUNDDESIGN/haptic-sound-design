@@ -119,6 +119,57 @@
     }
   }
 
+
+  var d02Box = doc.getElementById('design-02');
+  /* ───────── 画像の枠（ホバーでズーム・パララックス用） ───────── */
+  var FRAME_COPY = ['flex', 'minWidth', 'width', 'aspectRatio', 'borderRadius', 'background', 'alignSelf'];
+  function frameIt(img) {
+    if (!img || (img.parentElement && img.parentElement.classList.contains('hsd-frame'))) return;
+    var f = doc.createElement('span'); f.className = 'hsd-frame';
+    FRAME_COPY.forEach(function (k) { if (img.style[k]) f.style[k] = img.style[k]; });
+    if (!f.style.width) f.style.width = '100%';
+    img.parentNode.insertBefore(f, img); f.appendChild(img);
+    if (anim && window.ScrollTrigger) {
+      G.fromTo(img, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: f, start: 'top bottom', end: 'bottom top', scrub: true } });
+    }
+  }
+  function frameAll() { $$('#top > img, #design article > img, #listen img').forEach(frameIt); }
+  frameAll();
+  if (d02Box && window.MutationObserver) new MutationObserver(function () { frameAll(); if (window.ScrollTrigger) ScrollTrigger.refresh(); }).observe(d02Box, { childList: true });
+
+  /* ───────── トップ：画像のフェードインと、説明文の打ち込み表示 ───────── */
+  var heroImg = $('#top .hsd-frame') || $('#top > img');
+  var heroP = $('#top h1') && $('#top h1').parentNode.querySelector('h1 ~ p');
+  if (anim) {
+    if (heroImg) G.fromTo(heroImg, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.8, ease: 'power2.out', delay: .35 });
+    if (heroP) {
+      var full = heroP.textContent;
+      heroP.setAttribute('aria-label', full);
+      heroP.classList.add('hsd-type');
+      heroP.innerHTML = '<span class="hsd-type__ghost" aria-hidden="true"></span><span class="hsd-type__live" aria-hidden="true"><span class="hsd-type__txt"></span><span class="hsd-caret"></span></span>';
+      $('.hsd-type__ghost', heroP).textContent = full;
+      var txt = $('.hsd-type__txt', heroP), caret = $('.hsd-caret', heroP), chars = Array.from(full), n = 0;
+      setTimeout(function tick() {
+        n++; txt.textContent = chars.slice(0, n).join('');
+        if (n < chars.length) { var c = chars[n - 1]; setTimeout(tick, /[、。，．]/.test(c) ? 260 : 55); }
+        else caret.classList.add('is-done');
+      }, 1300);
+    }
+  }
+
+  /* ───────── 背景の色のにじみ（遅れてスクロール） ───────── */
+  if (anim && window.ScrollTrigger) {
+    var wrap = header.parentNode;
+    var bg = doc.createElement('div'); bg.className = 'hsd-bg'; bg.setAttribute('aria-hidden', 'true');
+    var ORBS = [['#6B5BD6', '62%', '-6%'], ['#3E8ED0', '-12%', '14%'], ['#49A889', '70%', '34%'], ['#D9B44A', '-8%', '56%'], ['#D9774A', '64%', '78%']];
+    ORBS.forEach(function (o) { var d = doc.createElement('span'); d.className = 'hsd-orb'; d.style.background = o[0]; d.style.left = o[1]; d.style.top = o[2]; bg.appendChild(d); });
+    wrap.insertBefore(bg, wrap.firstChild);
+    $$('.hsd-orb', bg).forEach(function (d, i) {
+      var k = [.45, .3, .5, .35, .4][i];
+      G.to(d, { y: function () { return (doc.documentElement.scrollHeight - innerHeight) * k; }, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true, invalidateOnRefresh: true } });
+    });
+  }
+
   /* ───────── 作品を開く ───────── */
   var detail = doc.createElement('div');
   detail.className = 'hsd-detail'; detail.setAttribute('role', 'dialog'); detail.setAttribute('aria-modal', 'true'); detail.setAttribute('aria-hidden', 'true'); detail.setAttribute('aria-label', '作品の詳細');
@@ -130,7 +181,8 @@
   function openable(img) { return img.closest('#design article') || img.closest('#listen'); }
   function contentFor(img) {
     var art = img.closest('#design article');
-    var src = art ? img.nextElementSibling : ($('#listen img') === img ? img.previousElementSibling : null);
+    var node = (img.parentElement && img.parentElement.classList.contains('hsd-frame')) ? img.parentElement : img;
+    var src = art ? node.nextElementSibling : ($('#listen img') === img ? node.previousElementSibling : null);
     if (!src) return '';
     var c = src.cloneNode(true);
     $$('[id]', c).forEach(function (n) { n.removeAttribute('id'); });
@@ -142,12 +194,12 @@
     img.classList.add('hsd-open'); img.setAttribute('tabindex', '0'); img.setAttribute('role', 'button');
     img.setAttribute('aria-label', (img.alt || '画像') + '（押すと詳しく開きます）');
   }
-  function markAll() { $$('#design article > img, #listen img').forEach(mark); }
+  function markAll() { $$('#design article img, #listen img').forEach(mark); }
   markAll();
   var d02 = doc.getElementById('design-02');
   if (d02 && window.MutationObserver) new MutationObserver(markAll).observe(d02, { childList: true });
 
-  function r(el) { return el.getBoundingClientRect(); }
+  function r(el) { var f = el.parentElement && el.parentElement.classList.contains('hsd-frame') ? el.parentElement : el; return f.getBoundingClientRect(); }
   function place(el, b) { el.style.left = b.left + 'px'; el.style.top = b.top + 'px'; el.style.width = b.width + 'px'; el.style.height = b.height + 'px'; }
   function lockScroll(on) { root.style.overflow = on ? 'hidden' : ''; }
 
