@@ -112,16 +112,18 @@
     var h1 = $('#top h1');
     if (h1) {
       splitLines(h1);
-      G.from($$('.hsd-line>span', h1), { yPercent: 110, duration: 1.2, ease: 'power4.out', stagger: .09, delay: .15 });
+      var heroTl = G.timeline({ delay: .15 });
+      window.__hsdHeroTl = heroTl;
+      heroTl.from($$('.hsd-line>span', h1), { yPercent: 110, duration: 1.2, ease: 'power4.out', stagger: .09 }, 0);
       var bar = h1.nextElementSibling;
-      if (bar && bar.getAttribute('aria-hidden') === 'true') G.from(bar, { scaleX: 0, transformOrigin: 'left', duration: 1.2, ease: IO, delay: .45 });
+      if (bar && bar.getAttribute('aria-hidden') === 'true') heroTl.from(bar, { scaleX: 0, transformOrigin: 'left', duration: 1.2, ease: IO }, .3);
     }
     if (window.ScrollTrigger) {
       $$('section h2, footer h2').forEach(function (h) {
         if (h.closest('template') || h.closest('.hsd-detail')) return;
         splitLines(h);
         var eyebrow = h.previousElementSibling && h.previousElementSibling.tagName === 'P' ? h.previousElementSibling : null;
-        var tl = G.timeline({ scrollTrigger: { trigger: h, start: 'top 92%' } });
+        var tl = G.timeline({ scrollTrigger: { trigger: h, start: 'top 92%', end: 'bottom top', toggleActions: 'play none restart reset' } });  /* 下から入る→再生、上へ戻って入る→もう一度 */
         if (eyebrow) tl.from(eyebrow, { y: 14, opacity: 0, duration: .8, ease: 'power3.out' });
         tl.from($$('.hsd-line>span', h), { yPercent: 110, duration: 1.1, ease: 'power4.out', stagger: .07 }, eyebrow ? '<.1' : 0);
       });
@@ -151,7 +153,10 @@
   var heroImg = $('#top .hsd-frame') || $('#top > img');
   var heroP = $('#top h1') && $('#top h1').parentNode.querySelector('h1 ~ p');
   if (anim) {
-    if (heroImg) G.fromTo(heroImg, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1.0, ease: 'power2.out', delay: .1 });
+    var heroTl2 = window.__hsdHeroTl || G.timeline();
+    if (heroImg) heroTl2.fromTo(heroImg, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1.0, ease: 'power2.out' }, 0);
+    /* 下まで見てからトップへ戻ったら、見出しと写真をもう一度（打ち込みは最初の1回だけ） */
+    if (window.ScrollTrigger && $('#top')) ScrollTrigger.create({ trigger: '#top', start: 'top top', end: 'bottom 30%', onEnterBack: function () { heroTl2.restart(); } });
     var typeTargets = [];
     if (heroP) typeTargets.push(heroP);
     $$('#about p').forEach(function (p) {
@@ -195,7 +200,7 @@
     art.dataset.hsdCard = '1';
     var frame = $('.hsd-frame', art) || $('img', art);
     var box = frame && frame.nextElementSibling;
-    var tl = G.timeline({ scrollTrigger: { trigger: art, start: 'top 92%' } });
+    var tl = G.timeline({ scrollTrigger: { trigger: art, start: 'top 92%', end: 'bottom top', toggleActions: 'play none restart reset' } });
     if (frame) {
       /* 枠は動かさず、その場でフェードイン。中の画像だけ少し大きい状態から戻す（上にすき間が出ない） */
       var fimg = $('img', frame);
