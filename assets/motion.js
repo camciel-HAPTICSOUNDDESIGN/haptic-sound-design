@@ -196,7 +196,12 @@
     var frame = $('.hsd-frame', art) || $('img', art);
     var box = frame && frame.nextElementSibling;
     var tl = G.timeline({ scrollTrigger: { trigger: art, start: 'top 80%' } });
-    if (frame) tl.fromTo(frame, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.2, ease: 'power2.out' });
+    if (frame) {
+      /* 枠は動かさず、その場でフェードイン。中の画像だけ少し大きい状態から戻す（上にすき間が出ない） */
+      var fimg = $('img', frame);
+      tl.fromTo(frame, { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'power2.out' });
+      if (fimg) tl.fromTo(fimg, { '--hsd-s': 1.3 }, { '--hsd-s': 1.14, duration: 1.6, ease: 'power3.out', clearProps: '--hsd-s' }, '<');
+    }
     if (!box) return;
     var queue = 0;  /* 段落が2つ以上あるときは、前の段落を打ち終えてから次を打つ */
     Array.prototype.forEach.call(box.children, function (el) {
