@@ -19,7 +19,8 @@ body{margin:0;background:#F4F2EC}
 a{color:#1E2430;text-decoration:none}a:hover{color:#4A5A78}
 </style>
 <style>html{scroll-behavior:smooth}img{max-width:100%;height:auto}</style>
-<link rel="stylesheet" href="assets/motion.css?v=12">
+<link rel="preload" as="image" href="assets/images/w/rice-glass-640.webp" imagesrcset="assets/images/w/rice-glass-640.webp 640w, assets/images/w/rice-glass-819.webp 819w" imagesizes="(max-width: 900px) 92vw, 560px" fetchpriority="high">
+<link rel="stylesheet" href="assets/motion.css?v=13">
 </head>
 <body>
 <div style="background: #F4F2EC; color: #1E2430; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 16px; line-height: 1.9">
@@ -46,7 +47,7 @@ a{color:#1E2430;text-decoration:none}a:hover{color:#4A5A78}
 <a href="#design" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px; border: 1px solid #1E2430; border-radius: 999px; font-size: 15px; letter-spacing: 0.06em">音の設計について</a>
 </div>
 </div>
-<img src="assets/images/rice-glass.jpg" width="819" height="1024" alt="白いリネンの上に置かれた、ひとつまみの米粒と小さなガラス玉" style="flex: 1 1 420px; min-width: 0; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; display: block; background: #EEEBE4">
+<img fetchpriority="high" src="assets/images/rice-glass.jpg" srcset="assets/images/w/rice-glass-640.webp 640w, assets/images/w/rice-glass-819.webp 819w" sizes="(max-width: 900px) 92vw, 560px" decoding="async" width="819" height="1024" alt="白いリネンの上に置かれた、ひとつまみの米粒と小さなガラス玉" style="flex: 1 1 420px; min-width: 0; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; display: block; background: #EEEBE4">
 </section>
 
 <section id="about" style="background: #FFFFFF">
@@ -68,7 +69,7 @@ a{color:#1E2430;text-decoration:none}a:hover{color:#4A5A78}
 <p style="margin: -24px 0 40px; font-size: 15px; color: #5B6475">CamCIELのASMRピアノに、1つの「引き算」と3つの「足し算」を重ねています。設計は研究の進展にあわせて随時更新しています。</p>
 <div style="display: flex; flex-wrap: wrap; gap: 32px">
 <article style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column">
-<img loading="lazy" src="assets/images/notch-spectrum.png" width="1920" height="1080" alt="17番 Dear Claude Monet の平均スペクトル。5〜20kHzに42本のノッチが鋭い切れ込みとして現れている" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #F4F2EC">
+<img loading="lazy" src="assets/images/notch-spectrum.png" srcset="assets/images/w/notch-spectrum-640.webp 640w, assets/images/w/notch-spectrum-1200.webp 1200w" sizes="(max-width: 900px) 92vw, 560px" decoding="async" width="1920" height="1080" alt="17番 Dear Claude Monet の平均スペクトル。5〜20kHzに42本のノッチが鋭い切れ込みとして現れている" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #F4F2EC">
 <div style="padding: clamp(24px, 5vw, 36px); display: flex; flex-direction: column; gap: 14px">
 <p style="margin: 0; font-size: 13px; letter-spacing: 0.2em; color: #5B6475">01 · LIGHT</p>
 <h3 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 24px; line-height: 1.5">光の周波数をもとにした<br>ノッチカット</h3>
@@ -76,7 +77,7 @@ a{color:#1E2430;text-decoration:none}a:hover{color:#4A5A78}
 </div>
 </article>
 <article id="design-02" style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column">
-<img loading="lazy" src="assets/images/cymatics-chladni.jpg" width="1820" height="1024" alt="紺色のアルミ板の上で、白い砂が中心の円と波打つ八角形の輪を描くクラドニ図形（板の振動の近似計算にもとづく）" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #F4F2EC">
+<img loading="lazy" src="assets/images/cymatics-chladni.jpg" srcset="assets/images/w/cymatics-chladni-640.webp 640w, assets/images/w/cymatics-chladni-1200.webp 1200w" sizes="(max-width: 900px) 92vw, 560px" decoding="async" width="1820" height="1024" alt="紺色のアルミ板の上で、白い砂が中心の円と波打つ八角形の輪を描くクラドニ図形（板の振動の近似計算にもとづく）" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #F4F2EC">
 <div style="padding: clamp(24px, 5vw, 36px); display: flex; flex-direction: column; gap: 14px">
 <p style="margin: 0; font-size: 13px; letter-spacing: 0.2em; color: #5B6475">02 · FORM</p>
 <h3 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 24px; line-height: 1.5">5つの音のかたちに<br>もとづく周波数設計</h3>
@@ -85,7 +86,7 @@ a{color:#1E2430;text-decoration:none}a:hover{color:#4A5A78}
 </div>
 </article>
 <article style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column">
-<img loading="lazy" src="assets/images/frequency-cafl.jpg" width="1664" height="928" alt="白いタオルの上に置いたアイボリーのカード。ゆっくりした波から細かい波まで、紺色のサイン波が5段に並んでいる" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #F4F2EC">
+<img loading="lazy" src="assets/images/frequency-cafl.jpg" srcset="assets/images/w/frequency-cafl-640.webp 640w, assets/images/w/frequency-cafl-1200.webp 1200w" sizes="(max-width: 900px) 92vw, 560px" decoding="async" width="1664" height="928" alt="白いタオルの上に置いたアイボリーのカード。ゆっくりした波から細かい波まで、紺色のサイン波が5段に並んでいる" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #F4F2EC">
 <div style="padding: clamp(24px, 5vw, 36px); display: flex; flex-direction: column; gap: 14px">
 <p style="margin: 0; font-size: 13px; letter-spacing: 0.2em; color: #5B6475">03 · FREQUENCY</p>
 <h3 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 24px; line-height: 1.5">ライフ周波数の<br>リストから選んだ音</h3>
@@ -94,7 +95,7 @@ a{color:#1E2430;text-decoration:none}a:hover{color:#4A5A78}
 </div>
 </article>
 <article style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column">
-<img loading="lazy" src="assets/images/wavelength-pbm.jpg" width="1664" height="928" alt="アイボリーの布の上で、左の赤い光の帯が右へ進むにつれて紺色の音の波に変わり、波紋となって広がる" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #F4F2EC">
+<img loading="lazy" src="assets/images/wavelength-pbm.jpg" srcset="assets/images/w/wavelength-pbm-640.webp 640w, assets/images/w/wavelength-pbm-1200.webp 1200w" sizes="(max-width: 900px) 92vw, 560px" decoding="async" width="1664" height="928" alt="アイボリーの布の上で、左の赤い光の帯が右へ進むにつれて紺色の音の波に変わり、波紋となって広がる" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #F4F2EC">
 <div style="padding: clamp(24px, 5vw, 36px); display: flex; flex-direction: column; gap: 14px">
 <p style="margin: 0; font-size: 13px; letter-spacing: 0.2em; color: #5B6475">04 · WAVELENGTH</p>
 <h3 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 24px; line-height: 1.5">光の波長を<br>音の周波数へ</h3>
@@ -117,7 +118,7 @@ a{color:#1E2430;text-decoration:none}a:hover{color:#4A5A78}
 <a href="#listen" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 1px solid #F4F2EC; border-radius: 999px; color: #F4F2EC; font-size: 15px">YouTube Music</a>
 </div>
 </div>
-<img loading="lazy" src="assets/images/seas-visible.jpg" width="1200" height="1200" alt="CamCIEL「Sea's Visible」のジャケット" style="flex: 1 1 360px; min-width: 0; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 6px; display: block; background: #2C3442">
+<img loading="lazy" src="assets/images/seas-visible.jpg" srcset="assets/images/w/seas-visible-640.webp 640w, assets/images/w/seas-visible-1200.webp 1200w" sizes="(max-width: 900px) 92vw, 560px" decoding="async" width="1200" height="1200" alt="CamCIEL「Sea's Visible」のジャケット" style="flex: 1 1 360px; min-width: 0; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 6px; display: block; background: #2C3442">
 </div>
 </section>
 
@@ -167,7 +168,7 @@ a{color:#1E2430;text-decoration:none}a:hover{color:#4A5A78}
   新しい設計を足すときは、下の <template data-theme02="名前"> を1つ増やします。
 ============================================================ -->
 <template data-theme02="cymatics">
-<img loading="lazy" src="assets/images/cymatics-chladni.jpg" width="1820" height="1024" alt="紺色のアルミ板の上で、白い砂が中心の円と波打つ八角形の輪を描くクラドニ図形（板の振動の近似計算にもとづく）" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #F4F2EC">
+<img loading="lazy" src="assets/images/cymatics-chladni.jpg" srcset="assets/images/w/cymatics-chladni-640.webp 640w, assets/images/w/cymatics-chladni-1200.webp 1200w" sizes="(max-width: 900px) 92vw, 560px" decoding="async" width="1820" height="1024" alt="紺色のアルミ板の上で、白い砂が中心の円と波打つ八角形の輪を描くクラドニ図形（板の振動の近似計算にもとづく）" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #F4F2EC">
 <div style="padding: clamp(24px, 5vw, 36px); display: flex; flex-direction: column; gap: 14px">
 <p style="margin: 0; font-size: 13px; letter-spacing: 0.2em; color: #5B6475">02 · FORM</p>
 <h3 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 24px; line-height: 1.5">5つの音のかたちに<br>もとづく周波数設計</h3>
@@ -176,7 +177,7 @@ a{color:#1E2430;text-decoration:none}a:hover{color:#4A5A78}
 </div>
 </template>
 <template data-theme02="histo">
-<img loading="lazy" src="assets/images/histo-resonance.png" width="1920" height="1080" alt="1周を1オクターブとした螺旋上に、7つの組織の音速をHzとして配置した図" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #F4F2EC">
+<img loading="lazy" src="assets/images/histo-resonance.png" srcset="assets/images/w/histo-resonance-640.webp 640w, assets/images/w/histo-resonance-1200.webp 1200w" sizes="(max-width: 900px) 92vw, 560px" decoding="async" width="1920" height="1080" alt="1周を1オクターブとした螺旋上に、7つの組織の音速をHzとして配置した図" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #F4F2EC">
 <div style="padding: clamp(24px, 5vw, 36px); display: flex; flex-direction: column; gap: 14px">
 <p style="margin: 0; font-size: 13px; letter-spacing: 0.2em; color: #5B6475">02 · TISSUE</p>
 <h3 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 24px; line-height: 1.5">ヒストレゾナンス<br>（Histo-Resonance）音列</h3>
@@ -232,6 +233,6 @@ a{color:#1E2430;text-decoration:none}a:hover{color:#4A5A78}
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script src="assets/motion.js?v=10" defer></script>
+<script src="assets/motion.js?v=11" defer></script>
 </body>
 </html>

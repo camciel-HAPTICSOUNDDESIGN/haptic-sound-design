@@ -80,12 +80,12 @@ html.js-motion body>div{position:relative}
 }
 
 /* 布の質感：明るい欄はフランネル、紺の欄はパイル（ベロア）。MiriCanvasで生成した布の写真を、継ぎ目なく並ぶように加工したもの */
-body>div{background-image:url(textures/flannel-paper.jpg)!important;background-size:480px 480px!important;background-position:0 var(--hsd-bgy,0px)!important}
-#about,#contact,#design article,#form-card,body>div>footer{background-image:url(textures/flannel-white.jpg)!important;background-size:480px 480px!important;background-position:0 var(--hsd-bgy,0px)!important}
-#listen{background-image:url(textures/pile-navy.jpg)!important;background-size:480px 480px!important;background-position:0 var(--hsd-bgy,0px)!important}
+body>div{background-image:url(textures/flannel-paper.webp)!important;background-size:480px 480px!important;background-position:0 var(--hsd-bgy,0px)!important}
+#about,#contact,#design article,#form-card,body>div>footer{background-image:url(textures/flannel-white.webp)!important;background-size:480px 480px!important;background-position:0 var(--hsd-bgy,0px)!important}
+#listen{background-image:url(textures/pile-navy.webp)!important;background-size:480px 480px!important;background-position:0 var(--hsd-bgy,0px)!important}
 
 /* もっと知る：カードにカーソルを重ねるとズーム */
-#read a[target="_blank"]{background-image:url(textures/flannel-white.jpg)!important;background-size:480px 480px!important;background-position:0 var(--hsd-bgy,0px)!important;transition:transform .7s cubic-bezier(.2,.7,.2,1),box-shadow .7s cubic-bezier(.2,.7,.2,1);will-change:transform}
+#read a[target="_blank"]{background-image:url(textures/flannel-white.webp)!important;background-size:480px 480px!important;background-position:0 var(--hsd-bgy,0px)!important;transition:transform .7s cubic-bezier(.2,.7,.2,1),box-shadow .7s cubic-bezier(.2,.7,.2,1);will-change:transform}
 @media (hover:hover) and (pointer:fine){
   #read a[target="_blank"]:hover{transform:scale(1.04);box-shadow:0 18px 40px -18px rgba(30,36,48,.35)}
 }
