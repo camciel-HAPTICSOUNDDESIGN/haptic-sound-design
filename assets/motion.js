@@ -226,15 +226,34 @@
     var wrap = header.parentNode;
     var bg = doc.createElement('div'); bg.className = 'hsd-bg'; bg.setAttribute('aria-hidden', 'true');
     var ORBS = [['#6B5BD6', '62%', '-6%'], ['#3E8ED0', '-12%', '14%'], ['#49A889', '70%', '34%'], ['#D9B44A', '-8%', '56%'], ['#D9774A', '64%', '78%']];
-    ORBS.forEach(function (o) { var d = doc.createElement('span'); d.className = 'hsd-orb'; d.style.background = o[0]; d.style.left = o[1]; d.style.top = o[2]; bg.appendChild(d); });
+    ORBS.forEach(function (o) { var d = doc.createElement('span'); d.className = 'hsd-orb'; d.style.background = 'radial-gradient(circle, ' + o[0] + ' 0%, transparent 68%)'; d.style.left = o[1]; d.style.top = o[2]; bg.appendChild(d); });
     wrap.insertBefore(bg, wrap.firstChild);
     $$('.hsd-orb', bg).forEach(function (d, i) {
       var k = [.8, .6, .9, .65, .75][i];
       G.to(d, { y: function () { return -(doc.documentElement.scrollHeight - innerHeight) * k; }, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true, invalidateOnRefresh: true } });
     });
-    /* 布の質感：スクロール量の35%ぶん、スクロール量と同じだけさらに上へずらす（1000px スクロールで 2000px 動く） → 手前より速く流れて見える */
+    /* 布の質感：スクロール量と同じだけさらに上へ流す（1000px スクロールで 2000px 動く）。
+       背景を描き直さず、質感の層の位置だけを動かすので、スマホでもなめらか */
+    root.classList.add('hsd-tex-on');
+    var TILE = 480, layers = [], fixedLayer;
+    fixedLayer = doc.createElement('span'); fixedLayer.className = 'hsd-tex hsd-tex--fixed hsd-tex--paper'; fixedLayer.setAttribute('aria-hidden', 'true');
+    wrap.insertBefore(fixedLayer, wrap.firstChild);
+    function addLayer(host, kind) {
+      if (!host || host.querySelector(':scope > .hsd-tex')) return;
+      host.classList.add('hsd-tex-host');
+      var l = doc.createElement('span'); l.className = 'hsd-tex hsd-tex--' + kind; l.setAttribute('aria-hidden', 'true');
+      host.insertBefore(l, host.firstChild); layers.push(l);
+    }
+    $$('#about, #contact, #design article, #form-card, body > div > footer, #read a[target="_blank"]').forEach(function (h) { addLayer(h, 'white'); });
+    addLayer(doc.getElementById('listen'), 'navy');
     var ticking = false;
-    function bgMove() { ticking = false; root.style.setProperty('--hsd-bgy', (-window.pageYOffset * 1.0).toFixed(1) + 'px'); }
+    function bgMove() {
+      ticking = false;
+      var y = window.pageYOffset;
+      fixedLayer.style.transform = 'translate3d(0,' + (-((y * 2) % TILE)).toFixed(1) + 'px,0)';
+      var t = 'translate3d(0,' + (-(y % TILE)).toFixed(1) + 'px,0)';
+      for (var i = 0; i < layers.length; i++) layers[i].style.transform = t;
+    }
     window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(bgMove); } }, { passive: true });
     bgMove();
   }
